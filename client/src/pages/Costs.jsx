@@ -22,8 +22,102 @@ const TABS = [
   ['settings', '⚙️ Réglages'],
 ];
 
+// Menu de gauche : les onglets rangés par thème
+const LABELS = { orders: '📦 Commandes', ...Object.fromEntries(TABS) };
+const NAV_GROUPS = [
+  { title: 'Suivi', items: ['orders', 'sales', 'finance'] },
+  { title: 'Prix & marges', items: ['combos', 'matrix'] },
+  { title: 'Catalogue', items: ['plants', 'pots', 'packs'] },
+  { title: 'Clients', items: ['demand', 'business'] },
+  { title: 'Boutique', items: ['settings'] },
+];
+
 export default function Costs() {
   return <CostsDashboard />;
+}
+
+// ---------- Alerte de stock : regroupée par plante, lisible d'un coup d'œil ----------
+function splitName(name) {
+  // « Bougainvillier (rouge) » → Bougainvillier / rouge · « Croton 'Petra' » → Croton / Petra
+  const m = name.match(/^(.*?)\s*(?:\((.+)\)|'(.+)'|—\s*(.+))\s*$/);
+  if (!m) return [name.trim(), ''];
+  return [m[1].trim(), (m[2] || m[3] || m[4] || '').trim()];
+}
+
+function groupStock(items, icon) {
+  const map = new Map();
+  for (const it of items) {
+    const [base, variant] = splitName(it.name);
+    if (!map.has(base)) map.set(base, { base, icon: it.emoji || icon, items: [] });
+    map.get(base).items.push({ ...it, variant });
+  }
+  // les groupes avec le plus d'épuisés d'abord
+  return [...map.values()].sort((a, b) => b.items.filter((x) => !x.stock_qty).length - a.items.filter((x) => !x.stock_qty).length || a.base.localeCompare(b.base));
+}
+
+function StockAlert({ low, onOpen }) {
+  const [open, setOpen] = useState(() => {
+    try { return localStorage.getItem('fiora-stock-open') !== '0'; } catch { return true; }
+  });
+  const [only, setOnly] = useState('all'); // all | out | low
+  const all = [...low.plants, ...low.pots];
+  if (!all.length) return null;
+  const out = all.filter((x) => !x.stock_qty).length;
+  const few = all.length - out;
+  const toggle = () => {
+    setOpen(!open);
+    try { localStorage.setItem('fiora-stock-open', open ? '0' : '1'); } catch {}
+  };
+  const keep = (x) => only === 'all' || (only === 'out' ? !x.stock_qty : x.stock_qty > 0);
+  const sections = [
+    ['plants', '🌿 Plantes', groupStock(low.plants.filter(keep), '🌿')],
+    ['pots', '🏺 Pots', groupStock(low.pots.filter(keep), '🏺')],
+  ].filter(([, , g]) => g.length);
+
+  return (
+    <section className="stock-alert">
+      <div className="stock-head">
+        <strong>⚠️ Stock à surveiller</strong>
+        <button className={only === 'out' ? 'stock-count out active' : 'stock-count out'} onClick={() => setOnly(only === 'out' ? 'all' : 'out')}>
+          ● {out} épuisé{out > 1 ? 's' : ''}
+        </button>
+        {few > 0 && (
+          <button className={only === 'low' ? 'stock-count low active' : 'stock-count low'} onClick={() => setOnly(only === 'low' ? 'all' : 'low')}>
+            ● {few} presque fini{few > 1 ? 's' : ''} (≤ {low.threshold})
+          </button>
+        )}
+        <button className="link-btn stock-toggle" onClick={toggle}>{open ? 'Réduire ▴' : 'Voir la liste ▾'}</button>
+      </div>
+
+      {open && (
+        <div className="stock-sections">
+          {sections.map(([key, title, groups]) => (
+            <div key={key} className="stock-section">
+              <div className="stock-section-title">
+                <span>{title}</span>
+                <button className="link-btn" onClick={() => onOpen(key)}>Gérer →</button>
+              </div>
+              <div className="stock-rows">
+                {groups.map((g) => (
+                  <div key={g.base} className="stock-row">
+                    <span className="stock-name"><span className="stock-ico">{g.icon}</span>{g.base}</span>
+                    <span className="stock-pills">
+                      {g.items.map((it) => (
+                        <span key={it.id} className={it.stock_qty ? 'stock-pill low' : 'stock-pill out'} title={it.name}>
+                          {it.variant || (it.stock_qty ? 'reste' : 'épuisé')}
+                          {it.stock_qty ? <b>{it.stock_qty}</b> : null}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
 }
 
 function CostsDashboard() {
@@ -56,12 +150,7 @@ function CostsDashboard() {
         </div>
       </section>
 
-      {(data.low_stock.plants.length > 0 || data.low_stock.pots.length > 0) && (
-        <div className="notice warn-box">
-          <strong>⚠️ Stock faible</strong> (≤ {data.low_stock.threshold}) :{' '}
-          {[...data.low_stock.plants.map((p) => `${p.emoji} ${p.name} : ${p.stock_qty === 0 ? 'épuisé' : p.stock_qty}`), ...data.low_stock.pots.map((p) => `🏺 ${p.name} : ${p.stock_qty === 0 ? 'épuisé' : p.stock_qty}`)].join(' · ')}
-        </div>
-      )}
+      <StockAlert low={data.low_stock} onOpen={(t) => setTab(t)} />
 
       <div className="stats">
         <Stat label="Plantes en stock" value={data.stats.plants_in_stock} />
@@ -72,29 +161,39 @@ function CostsDashboard() {
         <Stat label="Comptes clients" value={data.stats.users} />
       </div>
 
-      <div className="tabs-bar">
-        <button className={`orders-btn ${tab === 'orders' ? 'active' : ''}`} onClick={() => setTab('orders')}>
-          📦 Commandes {data.stats.new_orders > 0 && <span className="count">{data.stats.new_orders}</span>}
-        </button>
-        <span className="tabs-sep" />
-        <div className="tabs">
-          {TABS.map(([k, label]) => (
-            <button key={k} className={tab === k ? 'tab active' : 'tab'} onClick={() => setTab(k)}>{label}</button>
+      <div className="costs-layout">
+        <nav className="costs-nav" aria-label="Sections">
+          {NAV_GROUPS.map((g) => (
+            <div key={g.title} className="costs-nav-group">
+              <h4>{g.title}</h4>
+              {g.items.map((k) => {
+                const [icon, ...rest] = LABELS[k].split(' ');
+                return (
+                  <button key={k} className={tab === k ? 'costs-nav-item active' : 'costs-nav-item'} onClick={() => setTab(k)}>
+                    <span className="cn-icon">{icon}</span>
+                    <span className="cn-label">{rest.join(' ')}</span>
+                    {k === 'orders' && data.stats.new_orders > 0 && <span className="cn-count">{data.stats.new_orders}</span>}
+                  </button>
+                );
+              })}
+            </div>
           ))}
+        </nav>
+
+        <div className="costs-main">
+          {tab === 'sales' && <SalesTab currency={cur} />}
+          {tab === 'orders' && <OrdersTab currency={cur} reload={load} data={data} />}
+          {tab === 'finance' && <FinanceTab data={data} reload={load} />}
+          {tab === 'packs' && <PacksTab data={data} reload={load} />}
+          {tab === 'combos' && <CombosTab data={data} onEdit={setEditCombo} />}
+          {tab === 'matrix' && <MatrixTab data={data} onEdit={setEditCombo} />}
+          {tab === 'plants' && <PlantsTab data={data} reload={load} />}
+          {tab === 'pots' && <PotsTab data={data} reload={load} />}
+          {tab === 'demand' && <DemandTab data={data} reload={load} />}
+          {tab === 'business' && <BusinessTab currency={cur} />}
+          {tab === 'settings' && <SettingsTab data={data} reload={load} />}
         </div>
       </div>
-
-      {tab === 'sales' && <SalesTab currency={cur} />}
-      {tab === 'orders' && <OrdersTab currency={cur} reload={load} data={data} />}
-      {tab === 'finance' && <FinanceTab data={data} reload={load} />}
-      {tab === 'packs' && <PacksTab data={data} reload={load} />}
-      {tab === 'combos' && <CombosTab data={data} onEdit={setEditCombo} />}
-      {tab === 'matrix' && <MatrixTab data={data} onEdit={setEditCombo} />}
-      {tab === 'plants' && <PlantsTab data={data} reload={load} />}
-      {tab === 'pots' && <PotsTab data={data} reload={load} />}
-      {tab === 'demand' && <DemandTab data={data} reload={load} />}
-      {tab === 'business' && <BusinessTab currency={cur} />}
-      {tab === 'settings' && <SettingsTab data={data} reload={load} />}
 
       {editCombo && (
         <PriceModal

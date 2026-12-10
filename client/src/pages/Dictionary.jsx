@@ -50,8 +50,8 @@ export default function Dictionary() {
     ];
     if (isAdmin && growth) {
       g.push({
-        key: 'mult', title: 'Multiplication', admin: true,
-        items: Object.entries(MULT_GROUPS).map(([k, v]) => ({ k, icon: v.icon, label: v.label, hint: v.hint, test: (p) => hasMult(growth, p, k) })),
+        key: 'mult', title: t('Multiplication'), admin: true,
+        items: Object.entries(MULT_GROUPS).map(([k, v]) => ({ k, icon: v.icon, label: t(v.label), hint: t(v.hint), test: (p) => hasMult(growth, p, k) })),
       });
     }
     const opts = [
@@ -62,7 +62,7 @@ export default function Dictionary() {
     ];
     if (isAdmin && growth) {
       opts.splice(2, 0, {
-        k: 'now', icon: '📅', label: 'À multiplier ce mois-ci', admin: true,
+        k: 'now', icon: '📅', label: t('À multiplier ce mois-ci'), admin: true,
         // tient compte du mode coché (graine / bouture / rejet)
         test: (p, s) => growth.methodsNow(p).some((m) => !s.mult.length || s.mult.some((k) => MULT_GROUPS[k].types.includes(m.type))),
       });
@@ -117,7 +117,7 @@ export default function Dictionary() {
           </div>
           {groups.map((g) => (
             <div key={g.key} className={g.admin ? 'filter-group admin' : 'filter-group'}>
-              <h4>{g.title}{g.admin && <span className="badge muted">Admin</span>}</h4>
+              <h4>{g.title}{g.admin && <span className="badge muted">{t('Admin')}</span>}</h4>
               {g.items.map((it) => {
                 const on = sel[g.key].includes(it.k);
                 const n = countFor(g, it);
@@ -196,11 +196,20 @@ function GrowthLine({ g, p, mults = [] }) {
   const vente = m.stages.find((s) => s[3] === 'vente');
   return (
     <span className={now.length ? 'growth-line now' : 'growth-line'}>
-      {g.METHODS[m.type].icon} {g.METHODS[m.type].label}
-      {vente && <> → vente en {g.fmtDays(vente[0])} ({g.fmtCm(vente[1])})</>}
-      {now.length > 0 && <strong> · ce mois-ci ✓</strong>}
+      {g.METHODS[m.type].icon} {t(g.METHODS[m.type].label)}
+      {vente && <> {isAr() ? '←' : '→'} {t('vente en')} {days(vente[0])} ({t('{n} cm', { n: String(vente[1]).replace('.', ',') })})</>}
+      {now.length > 0 && <strong> · {t('ce mois-ci ✓')}</strong>}
     </span>
   );
+}
+
+// Durée lisible dans la langue choisie : 10 j · 6 sem · 8 mois · 2,5 ans
+function days(d) {
+  if (d === 0) return t('Départ');
+  if (d < 21) return t('{n} j', { n: d });
+  if (d < 90) return t('{n} sem', { n: Math.round(d / 7) });
+  if (d < 730) return t('{n} mois', { n: Math.round(d / 30.4) });
+  return t('{n} ans', { n: String(Math.round((d / 365) * 10) / 10).replace('.', ',') });
 }
 
 // Groupes de tri par mode de multiplication

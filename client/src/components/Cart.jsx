@@ -72,9 +72,14 @@ export function CartButton() {
   }, [open, data]);
   return (
     <>
-      <button type="button" className={`cart-top ${bump ? 'bump' : ''}`} onClick={() => setOpen(true)} aria-label={t('Panier')}>
-        🛒<span className="cart-top-label"> {t('Panier')}</span>
-        {cart.count > 0 && <span className="count">{cart.count}</span>}
+      <button type="button" className={`hdr-icon cart-top ${bump ? 'bump' : ''}`} onClick={() => setOpen(true)} aria-label={t('Panier')}>
+        <span className="cart-bag">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5 8Z" /><path d="M9 10V7a3 3 0 0 1 6 0v3" />
+          </svg>
+          <span className={cart.count > 0 ? 'count' : 'count zero'}>{cart.count}</span>
+        </span>
+        <span className="hdr-label">{t('Panier')}</span>
       </button>
       {open && data && createPortal(<CartModal data={data} {...cart} onClose={() => setOpen(false)} />, document.body)}
     </>
