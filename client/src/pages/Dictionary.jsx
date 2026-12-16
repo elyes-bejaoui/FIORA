@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { PlantPhoto } from '../components/PotPreview.jsx';
 import { isAr } from '../i18n.js';
 import { api } from '../api.js';
-import { CATEGORIES, DIFFICULTY, TOXICITY, norm, inSeason } from '../utils.js';
+import { CATEGORIES, SUCC_TYPES, DIFFICULTY, TOXICITY, norm, inSeason } from '../utils.js';
 import { useAuth } from '../auth.jsx';
 
 
@@ -20,6 +20,7 @@ export default function Dictionary() {
   // Filtres cochés : dans un même groupe = « ou », entre les groupes = « et »
   const [sel, setSel] = useState(() => ({
     cat: [],
+    succ: SUCC_TYPES[params.get('famille')] ? [params.get('famille')] : [],
     cycle: params.get('annuelles') === '1' ? ['annuelle'] : params.get('vivaces') === '1' ? ['vivace'] : [],
     mult: ['graine', 'bouture', 'rejet'].includes(params.get('multi')) ? [params.get('multi')] : [],
     opt: [],
@@ -39,6 +40,10 @@ export default function Dictionary() {
       {
         key: 'cat', title: t('Type de plante'),
         items: Object.entries(CATEGORIES).map(([k, v]) => ({ k, icon: v.icon, label: v.label, test: (p) => p.category === k })),
+      },
+      {
+        key: 'succ', title: t('Plantes grasses : famille'),
+        items: Object.entries(SUCC_TYPES).map(([k, v]) => ({ k, icon: v.icon, label: t(v.label), test: (p) => p.category === 'succulente' && p.succ_type === k })),
       },
       {
         key: 'cycle', title: t('Cycle de vie'),
@@ -92,7 +97,7 @@ export default function Dictionary() {
   const toggle = (key, k) =>
     setSel((s) => ({ ...s, [key]: s[key].includes(k) ? s[key].filter((x) => x !== k) : [...s[key], k] }));
   const nActive = Object.values(sel).reduce((n, a) => n + a.length, 0);
-  const clear = () => setSel({ cat: [], cycle: [], mult: [], opt: [] });
+  const clear = () => setSel({ cat: [], succ: [], cycle: [], mult: [], opt: [] });
   const active = groups.flatMap((g) => g.items.filter((it) => sel[g.key].includes(it.k)).map((it) => ({ ...it, g: g.key })));
 
   // Nombre de plantes si on coche aussi cette case

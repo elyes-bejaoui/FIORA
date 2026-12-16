@@ -348,20 +348,23 @@ export default function adminRoutes(db) {
   });
 
   // -------------------------------- Packs --------------------------------
-  const savePackItems = (id, items) => {
+  // Coupe mixte : pot_id rempli → toutes les plantes vont dans ce pot
+  const sharedPot = (b) => (Number(b.pot_id) > 0 && db.prepare('SELECT id FROM pots WHERE id = ?').get(Number(b.pot_id)) ? Number(b.pot_id) : null);
+  const savePackItems = (id, items, potId = null) => {
     db.prepare('DELETE FROM pack_items WHERE pack_id = ?').run(id);
     const ins = db.prepare('INSERT INTO pack_items (pack_id, plant_id, pot_id, qty) VALUES (?,?,?,?) ON CONFLICT DO UPDATE SET qty = qty + excluded.qty');
-    for (const it of items) ins.run(id, Number(it.plant_id), Number(it.pot_id), Math.max(1, Number(it.qty) || 1));
+    for (const it of items) ins.run(id, Number(it.plant_id), potId ?? Number(it.pot_id), Math.max(1, Number(it.qty) || 1));
   };
-  const validPack = (b) => b?.name?.trim() && Number(b.price) > 0 && Array.isArray(b.items) && b.items.length > 0;
+  const validPack = (b) => b?.name?.trim() && Number(b.price) > 0 && Array.isArray(b.items) && b.items.length > 0 && !(Number(b.extra_cost) < 0);
 
   r.post('/packs', (req, res) => {
     if (!validPack(req.body)) return res.status(400).json({ error: 'Nom, prix et au moins une composition requis' });
     const { name, description, price, image_url, active = 1, featured = 0, items } = req.body;
     const id = db.transaction(() => {
-      const id = db.prepare('INSERT INTO packs (name, description, price, image_url, active, featured) VALUES (?,?,?,?,?,?)')
-        .run(name.trim(), description || null, Number(price), image_url || null, active ? 1 : 0, featured ? 1 : 0).lastInsertRowid;
-      savePackItems(id, items);
+      const potId = sharedPot(req.body);
+      const id = db.prepare('INSERT INTO packs (name, description, price, image_url, active, featured, pot_id, extra_cost) VALUES (?,?,?,?,?,?,?,?)')
+        .run(name.trim(), description || null, Number(price), image_url || null, active ? 1 : 0, featured ? 1 : 0, potId, potId ? Number(req.body.extra_cost) || 0 : 0).lastInsertRowid;
+      savePackItems(id, items, potId);
       return id;
     })();
     res.status(201).json({ id });
@@ -371,9 +374,10 @@ export default function adminRoutes(db) {
     if (!validPack(req.body)) return res.status(400).json({ error: 'Nom, prix et au moins une composition requis' });
     const { name, description, price, image_url, active = 1, featured = 0, items } = req.body;
     db.transaction(() => {
-      db.prepare('UPDATE packs SET name = ?, description = ?, price = ?, image_url = ?, active = ?, featured = ? WHERE id = ?')
-        .run(name.trim(), description || null, Number(price), image_url || null, active ? 1 : 0, featured ? 1 : 0, req.params.id);
-      savePackItems(Number(req.params.id), items);
+      const potId = sharedPot(req.body);
+      db.prepare('UPDATE packs SET name = ?, description = ?, price = ?, image_url = ?, active = ?, featured = ?, pot_id = ?, extra_cost = ? WHERE id = ?')
+        .run(name.trim(), description || null, Number(price), image_url || null, active ? 1 : 0, featured ? 1 : 0, potId, potId ? Number(req.body.extra_cost) || 0 : 0, req.params.id);
+      savePackItems(Number(req.params.id), items, potId);
     })();
     res.json({ ok: true });
   });

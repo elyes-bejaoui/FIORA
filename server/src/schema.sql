@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS plants (
   flower_color    TEXT,                                -- couleur des fleurs (3D)
   habit           TEXT,                                -- port : retombant | grimpant (vide = normal)
   cycle           TEXT,                                -- annuelle (non vivace) | vide = vivace
+  succ_type       TEXT,                                -- famille de plante grasse : cactus | aloe | rosette | crassula | retombante | euphorbe | autre
   created_at      TEXT    NOT NULL DEFAULT (datetime('now')),
   updated_at      TEXT    NOT NULL DEFAULT (datetime('now'))
 );
@@ -160,6 +161,8 @@ CREATE TABLE IF NOT EXISTS packs (
   price        REAL    NOT NULL,
   image_url    TEXT,
   active       INTEGER NOT NULL DEFAULT 1,
+  pot_id       INTEGER REFERENCES pots(id) ON DELETE SET NULL, -- rempli = COUPE MIXTE (toutes les plantes dans ce pot)
+  extra_cost   REAL    NOT NULL DEFAULT 0,  -- coupe : sable, gravier, déco en plus du terreau
   featured     INTEGER NOT NULL DEFAULT 0,
   created_at   TEXT    NOT NULL DEFAULT (datetime('now'))
 );

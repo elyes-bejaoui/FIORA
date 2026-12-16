@@ -16,7 +16,7 @@ const TABS = [
   ['matrix', '🔢 Tableau croisé'],
   ['plants', '🌿 Plantes'],
   ['pots', '🏺 Pots'],
-  ['packs', '🎁 Packs'],
+  ['packs', '🎁 Packs & coupes'],
   ['demand', '🔥 Plantes demandées'],
   ['business', '🏢 Entreprises'],
   ['settings', '⚙️ Réglages'],
@@ -937,14 +937,15 @@ function PacksTab({ data, reload }) {
   return (
     <section>
       <div className="row-btns end">
+        <button className="btn" onClick={() => setEditing({ pot_id: (data.pots.find((x) => x.shape === 'bol') || data.pots[0])?.id, extra_cost: 3 })}>🌵 + Créer une coupe mixte</button>
         <button className="btn primary" onClick={() => setEditing({})}>+ Créer un pack</button>
       </div>
       <div className="pack-grid">
         {data.packs.map((pk) => (
           <div key={pk.id} className={`pack-card ${pk.active ? '' : 'inactive'}`}>
             {pk.image_url ? <img src={pk.image_url} alt="" className="compo-photo" style={{ height: 150 }} /> : <PackCollage pack={pk} data={data} height={150} />}
-            <strong>{pk.name} {!pk.active && <span className="badge muted">masqué</span>}</strong>
-            <span className="muted small">{pk.items.map((i) => `${i.qty}× ${i.plant_name}`).join(' · ')}</span>
+            <strong>{pk.is_coupe && '🌵 '}{pk.name} {!pk.active && <span className="badge muted">masqué</span>}</strong>
+            <span className="muted small">{pk.items.map((i) => `${i.qty}× ${i.plant_name}`).join(' · ')}{pk.is_coupe && ` — dans ${pk.pot.name}`}</span>
             <div><span className="price">{money(pk.price, cur)}</span> <span className="muted small">coût {money(pk.cost, cur)}</span></div>
             <span className={pk.profit < 0 ? 'neg' : 'pos'}>Bénéfice {money(pk.profit, cur)}</span>
             {!pk.available && <span className="badge warn">Stock insuffisant</span>}

@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { t, pname } from '../i18n.js';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
-import PotPreview, { PlantThumb } from '../components/PotPreview.jsx';
+import PotPreview, { plantPhoto } from '../components/PotPreview.jsx';
+import { FavButton } from '../components/Favorites.jsx';
+import { productsFrom, ProductImage } from './Shop.jsx';
 import { CATEGORIES, POT_CATEGORIES, SIZES, TOXICITY, norm, money } from '../utils.js';
 
 export default function Search() {
@@ -32,6 +34,7 @@ export default function Search() {
       ),
     [catalog, nq]
   );
+  const shop = useMemo(() => new Map(productsFrom(catalog).map((x) => [x.plant.id, x])), [catalog]);
   const minPrice = (potId) => {
     const prices = (catalog?.combos || []).filter((c) => c.pot_id === potId).map((c) => c.price);
     return prices.length ? Math.min(...prices) : null;
@@ -56,44 +59,64 @@ export default function Search() {
         <div className="loading">{t("Chargement…")}</div>
       ) : (
         <>
+          <section>
+            <h2 className="section-title">🌿 {t('Plantes')} <span className="sr-count">{plantHits.length}</span></h2>
+            <div className="sr-grid">
+              {plantHits.map((p) => {
+                const item = shop.get(p.id);
+                const out = item && item.stock <= 0;
+                const tox = TOXICITY[p.toxicity_level];
+                const cat = CATEGORIES[p.category];
+                const main = item ? `/c/${p.id}/${item.pot.id}` : `/dictionnaire/${p.id}`;
+                return (
+                  <article key={p.id} className="sr-card">
+                    <Link to={main} className="sr-img">
+                      <ProductImage src={item?.photo || plantPhoto(p)} alt={pname(p)} emoji={p.emoji} />
+                      {cat && <span className="sr-cat">{cat.icon} {cat.label}</span>}
+                      <FavButton plantId={p.id} className="sr-fav" />
+                    </Link>
+                    <div className="sr-body">
+                      <Link to={main} className="sr-name">{pname(p)}</Link>
+                      {p.latin_name && <em className="sr-latin">{p.latin_name}</em>}
+                      <div className="sr-tags">
+                        {tox && <span className={`sr-tag ${tox.cls}`}>{tox.cls === 'ok' ? '🐾' : '⚠️'} {t(tox.label)}</span>}
+                        {item && <span className={`sr-tag ${out ? 'danger' : 'ok'}`}>{out ? t('Épuisé') : t('En stock')}</span>}
+                      </div>
+                      <div className="sr-foot">
+                        {item && !out ? (
+                          <Link to={main} className="sr-buy">{t('Voir')} · <strong>{money(item.price, catalog.currency)}</strong></Link>
+                        ) : (
+                          <span className="sr-na">{item ? t('Bientôt de retour') : t('Pas encore en vente')}</span>
+                        )}
+                        <Link to={`/dictionnaire/${p.id}`} className="sr-care" title={t("Fiche d’entretien")}>📖</Link>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            {plantHits.length === 0 && <p className="sr-empty">{t('Aucune plante trouvée pour « {q} ».', { q })}</p>}
+          </section>
+
           {potHits.length > 0 && (
             <section>
-              <h2 className="section-title">🏺 {t('Pots')} ({potHits.length})</h2>
-              <div className="card-grid pots">
+              <h2 className="section-title">🏺 {t('Pots')} <span className="sr-count">{potHits.length}</span></h2>
+              <div className="sr-grid pots">
                 {potHits.map((p) => (
-                  <div key={p.id} className="pick-card static">
-                    <PotPreview pot={p} showPlant={false} height={78} />
-                    <strong>{p.name}</strong>
-                    <span className="muted small">{POT_CATEGORIES[p.category]?.label} · {SIZES[p.size]}</span>
-                    {minPrice(p.id) && <span className="price small">{t('dès')} {money(minPrice(p.id))}</span>}
-                  </div>
+                  <article key={p.id} className="sr-card pot">
+                    <div className="sr-potimg">
+                      {p.image_url ? <img src={p.image_url} alt={p.name} /> : <PotPreview pot={p} showPlant={false} fit height={110} />}
+                    </div>
+                    <div className="sr-body">
+                      <span className="sr-name">{p.name}</span>
+                      <span className="sr-latin">{POT_CATEGORIES[p.category]?.label} · {SIZES[p.size] ? t(SIZES[p.size]) : p.size}</span>
+                      {minPrice(p.id) && <span className="sr-from">{t('dès')} <strong>{money(minPrice(p.id), catalog?.currency)}</strong></span>}
+                    </div>
+                  </article>
                 ))}
               </div>
             </section>
           )}
-          <section>
-            <h2 className="section-title">🌿 {t('Plantes')} ({plantHits.length})</h2>
-            <div className="dict-grid">
-              {plantHits.map((p) => (
-                <div key={p.id} className="dict-card">
-                  <Link to={`/dictionnaire/${p.id}`}><PlantThumb plant={p} size={72} className="dict-visual" /></Link>
-                  <div className="dict-info">
-                    <Link to={`/dictionnaire/${p.id}`} className="plain"><strong>{pname(p)}</strong></Link>
-                    <em className="muted small">{p.latin_name}</em>
-                    <div className="badges">
-                      <span className="badge">{CATEGORIES[p.category]?.icon} {CATEGORIES[p.category]?.label}</span>
-                      <span className={`badge ${TOXICITY[p.toxicity_level]?.cls}`}>{TOXICITY[p.toxicity_level]?.label}</span>
-                    </div>
-                    <div className="row-btns tight">
-                      <Link to={`/dictionnaire/${p.id}`} className="link small">{t("Fiche d’entretien")}</Link>
-                      {p.in_shop ? <Link to={`/composer?plant=${p.id}`} className="link small">{t("🪴 Composer")}</Link> : null}
-                    </div>
-                  </div>
-                </div>
-              ))}
-              {plantHits.length === 0 && <p className="muted">{t('Aucune plante trouvée pour « {q} ».', { q })}</p>}
-            </div>
-          </section>
         </>
       )}
     </div>

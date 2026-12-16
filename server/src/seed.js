@@ -10,7 +10,7 @@ const PLANT_COLS = [
   'water_summer', 'water_winter', 'temperature', 'humidity', 'soil', 'fertilizer', 'repotting',
   'propagation', 'toxicity_level', 'toxicity', 'problems', 'tunis_tips', 'water_need', 'wiki_title', 'season_months',
   'placement', 'placement_alt', 'placement_note', 'height_buy', 'height_adult', 'width_adult',
-  'model', 'variant_name', 'variant_of', 'swatch', 'flower_color', 'habit', 'cycle',
+  'model', 'variant_name', 'variant_of', 'swatch', 'flower_color', 'habit', 'cycle', 'succ_type',
 ];
 const POT_COLS = ['name', 'material', 'category', 'size', 'diameter_cm', 'purchase_price', 'stock_qty', 'color', 'accent', 'pattern', 'has_drainage', 'image_url', 'in_shop', 'model', 'color_name', 'shape', 'best_for'];
 

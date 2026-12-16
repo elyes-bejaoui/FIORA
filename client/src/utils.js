@@ -11,6 +11,17 @@ export const CATEGORIES = {
   aromatique: { label: 'Aromatiques', icon: '🌿' },
 };
 
+// Familles de plantes grasses (filtre du dictionnaire)
+export const SUCC_TYPES = {
+  cactus: { label: 'Cactus', icon: '🌵' },
+  aloe: { label: 'Aloès, haworthia, gasteria', icon: '🪴' },
+  rosette: { label: 'Rosettes (echeveria, aeonium…)', icon: '🌸' },
+  crassula: { label: 'Jade, crassula, kalanchoe', icon: '🍃' },
+  retombante: { label: 'Retombantes', icon: '📿' },
+  euphorbe: { label: 'Euphorbes (sève irritante)', icon: '⚠️' },
+  autre: { label: 'Autres (agave, lithops…)', icon: '🪨' },
+};
+
 export const GAMMES = {
   appel: { label: 'Prix d’appel', cls: 'tag-appel' },
   normal: { label: 'Normal', cls: 'tag-normal' },

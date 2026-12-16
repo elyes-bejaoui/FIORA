@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { t, pname } from '../i18n.js';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
-import { CompositionImage, PlantThumb } from '../components/PotPreview.jsx';
+import PotPreview, { CompositionImage, PlantThumb } from '../components/PotPreview.jsx';
 import { useCart, openCart } from '../components/Cart.jsx';
 import { isAr } from '../i18n.js';
 import ShareButton from '../components/Share.jsx';
@@ -110,7 +110,7 @@ export function SharePack() {
         )}
       </div>
       <div className="share-info">
-        <p className="muted small">FIORA · Pack</p>
+        <p className="muted small">FIORA · {pk.is_coupe ? t('Coupe mixte') : t('Pack')}</p>
         <h1>{pk.name}</h1>
         <div className="preview-price">
           {money(pk.price, data.currency)}{' '}
@@ -118,12 +118,13 @@ export function SharePack() {
         </div>
         {pk.separate_price > pk.price && <span className="badge ok">{t('Tu économises {montant}', { montant: money(pk.separate_price - pk.price, data.currency) })}</span>}
         {pk.description && <p>{pk.description}</p>}
+        {pk.is_coupe && <p className="small">🪴 {t('Toutes les plantes dans :')} <strong>{pk.pot.name}</strong></p>}
         <ul className="pack-items">
           {pk.items.map((it) => {
             const p = data.plants.find((x) => x.id === it.plant_id);
             return (
               <li key={`${it.plant_id}-${it.pot_id}`}>
-                <PlantThumb plant={p} size={40} /> {it.qty > 1 && `${it.qty} × `}{pname(p) || it.plant_name} <span className="muted small">— {it.pot_name}</span>
+                <PlantThumb plant={p || { emoji: it.plant_emoji, image_url: it.plant_image }} size={40} /> {it.qty > 1 && `${it.qty} × `}{pname(p) || it.plant_name} {!pk.is_coupe && <span className="muted small">— {it.pot_name}</span>}
               </li>
             );
           })}
@@ -139,7 +140,25 @@ export function SharePack() {
   );
 }
 
+/** Coupe mixte dessinée : les plantes regroupées au-dessus d'un seul pot. */
+export function CoupeVisual({ pack, data, height = 300 }) {
+  const plants = pack.items.flatMap((it) => {
+    const p = data.plants?.find((x) => x.id === it.plant_id) || { name: it.plant_name, emoji: it.plant_emoji, image_url: it.plant_image };
+    return Array.from({ length: Math.min(it.qty, 3) }, () => p);
+  }).slice(0, 7);
+  const size = Math.round(height * (plants.length > 4 ? 0.24 : 0.3));
+  return (
+    <div className="coupe-visual" style={{ height }}>
+      <div className="coupe-plants">
+        {plants.map((p, i) => <PlantThumb key={i} plant={p} size={size} />)}
+      </div>
+      <div className="coupe-pot"><PotPreview pot={pack.pot} showPlant={false} height={Math.round(height * 0.5)} /></div>
+    </div>
+  );
+}
+
 export function PackCollage({ pack, data, height = 300 }) {
+  if (pack.is_coupe && pack.pot) return <CoupeVisual pack={pack} data={data} height={height} />;
   return (
     <div className="pack-collage" style={{ minHeight: height }}>
       {pack.items.slice(0, 4).map((it) => {

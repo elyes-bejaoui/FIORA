@@ -432,33 +432,49 @@ export default function Composer() {
         </section>
       )}
 
-      {data.packs?.length > 0 && (
+      {data.packs?.some((pk) => pk.is_coupe) && (
+        <section id="coupes">
+          <h2 className="section-title">{t('🌵 Coupes de plantes grasses')}</h2>
+          <p className="muted small">{t('Plusieurs cactus, aloès et succulentes plantés ensemble dans une seule coupe, prêts à poser.')}</p>
+          <div className="pack-grid">
+            {data.packs.filter((pk) => pk.is_coupe).map((pk) => <PackCard key={pk.id} pk={pk} data={data} cart={cart} />)}
+          </div>
+        </section>
+      )}
+
+      {data.packs?.some((pk) => !pk.is_coupe) && (
         <section>
           <h2 className="section-title">
             {t('🎁 Packs')} <Link to="/cadeaux" className="link small">{t('Idées cadeaux →')}</Link>
           </h2>
           <div className="pack-grid">
-            {data.packs.map((pk) => (
-              <div key={pk.id} className="pack-card">
-                <Link to={`/pack/${pk.id}`} className="plain">
-                  {pk.image_url ? <img src={pk.image_url} alt="" className="compo-photo" style={{ height: 150 }} /> : <PackCollage pack={pk} data={data} height={150} />}
-                  <strong>{pk.name}</strong>
-                </Link>
-                <div>
-                  <span className="price">{money(pk.price, data.currency)}</span>{' '}
-                  {pk.separate_price > pk.price && <s className="muted small">{money(pk.separate_price, data.currency)}</s>}
-                </div>
-                <button className="btn primary small-btn" disabled={!pk.available} onClick={() => { cart.add({ pack_id: pk.id }); openCart(); }}>
-                  {pk.available ? t('Ajouter au panier') : t('Indisponible')}
-                </button>
-              </div>
-            ))}
+            {data.packs.filter((pk) => !pk.is_coupe).map((pk) => <PackCard key={pk.id} pk={pk} data={data} cart={cart} />)}
           </div>
         </section>
       )}
 
       <Reviews plants={plants} title={t('⭐ Avis clients')} limit={6} />
 
+    </div>
+  );
+}
+
+/** Carte d'un pack ou d'une coupe mixte. */
+function PackCard({ pk, data, cart }) {
+  return (
+    <div className="pack-card">
+      <Link to={`/pack/${pk.id}`} className="plain">
+        {pk.image_url ? <img src={pk.image_url} alt="" className="compo-photo" style={{ height: 150 }} /> : <PackCollage pack={pk} data={data} height={150} />}
+        <strong>{pk.name}</strong>
+      </Link>
+      {pk.is_coupe && <span className="muted small">{pk.items.map((i) => `${i.qty > 1 ? `${i.qty}× ` : ''}${i.plant_name}`).join(' · ')}</span>}
+      <div>
+        <span className="price">{money(pk.price, data.currency)}</span>{' '}
+        {pk.separate_price > pk.price && <s className="muted small">{money(pk.separate_price, data.currency)}</s>}
+      </div>
+      <button className="btn primary small-btn" disabled={!pk.available} onClick={() => { cart.add({ pack_id: pk.id }); openCart(); }}>
+        {pk.available ? t('Ajouter au panier') : t('Indisponible')}
+      </button>
     </div>
   );
 }

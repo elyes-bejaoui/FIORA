@@ -12,6 +12,7 @@ import { v5Plants } from './seed-data-v5.js';
 import { v8Pots, v8ExtraColors, v8BestFor } from './seed-data-v8.js';
 import { plantVariants } from './seed-data-v10.js';
 import { v13Plants, v13AnnualExisting } from './seed-data-v13.js';
+import { v19Plants, v19ExistingTypes, v19PriceFix, v19Pots, v19Coupes } from './seed-data-v19.js';
 
 const COLUMNS = {
   plants: {
@@ -33,6 +34,7 @@ const COLUMNS = {
     flower_color: 'TEXT',
     habit: 'TEXT',
     cycle: 'TEXT',
+    succ_type: 'TEXT',
   },
   pots: { category: "TEXT NOT NULL DEFAULT 'naturel'", model: 'TEXT', color_name: 'TEXT', shape: "TEXT NOT NULL DEFAULT 'cone'", best_for: 'TEXT' },
   orders: {
@@ -50,6 +52,7 @@ const COLUMNS = {
     ready_mail_at: 'TEXT',
   },
   expenses: { unit: 'TEXT' }, // unité de la quantité : kg, sac, pièce…
+  packs: { pot_id: 'INTEGER REFERENCES pots(id) ON DELETE SET NULL', extra_cost: 'REAL NOT NULL DEFAULT 0' }, // coupes mixtes
 };
 
 export function migrate(db) {
@@ -78,11 +81,14 @@ export function migrate(db) {
   if (version < 16) migrateV16(db);
   if (version < 17) migrateV17(db);
   if (version < 18) migrateV18(db);
+  if (version < 19) migrateV19(db);
 
   // Réglages ajoutés après coup (liens réseaux sociaux de la page d'accueil)
   const setting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
   const FB = 'https://www.facebook.com/profile.php?id=61595878661464'; // page Facebook FIORA
-  for (const [k, v] of Object.entries({ facebook_url: FB, instagram_url: '', cash_start: '0' })) setting.run(k, v);
+  const IG = 'https://www.instagram.com/fioraa_2026/'; // page Instagram FIORA
+  for (const [k, v] of Object.entries({ facebook_url: FB, instagram_url: IG, cash_start: '0' })) setting.run(k, v);
+  db.prepare("UPDATE settings SET value = ? WHERE key = 'instagram_url' AND value = ''").run(IG);
   db.prepare("UPDATE settings SET value = ? WHERE key = 'facebook_url' AND value = ''").run(FB);
 
   // Emplacement conseillé + tailles des plantes connues (seulement si pas encore renseigné)
@@ -358,6 +364,50 @@ function migrateV18(db) {
     db.prepare("INSERT INTO settings (key, value) VALUES ('data_version', '18') ON CONFLICT(key) DO UPDATE SET value = '18'").run();
   })();
   console.log('📷 Photos réelles ajoutées : Kalanchoe, Cactus, Coleus pourpre, Hibiscus, Jasmin, Euphorbia blanche.');
+}
+
+// v19 : plantes grasses, cactus et aloès + pots coupe + compositions « coupes mixtes »
+function migrateV19(db) {
+  const n = { plants: 0, pots: 0, coupes: 0 };
+  db.transaction(() => {
+    const plantId = (name) => db.prepare('SELECT id FROM plants WHERE name = ?').get(name)?.id;
+    const potId = (name) => db.prepare('SELECT id FROM pots WHERE name = ?').get(name)?.id;
+    // 1) Nouvelles plantes du dictionnaire (hors boutique, stock 0)
+    const ins = db.prepare(`INSERT INTO plants (${PLANT_COLS.join(',')}) VALUES (${PLANT_COLS.map((c) => '@' + c).join(',')})`);
+    for (const p of v19Plants) {
+      if (plantId(p.name)) continue;
+      ins.run(Object.fromEntries(PLANT_COLS.map((c) => [c, p[c] ?? null])));
+      n.plants++;
+    }
+    // 2) Famille des plantes grasses existantes (et de leurs variétés)
+    const fam = db.prepare('UPDATE plants SET succ_type = ? WHERE (name = ? OR variant_of IN (SELECT id FROM plants WHERE name = ?)) AND succ_type IS NULL');
+    for (const [name, type] of Object.entries(v19ExistingTypes)) fam.run(type, name, name);
+    // 3) Prix d'achat estimés quand ils sont encore à 0
+    const fix = db.prepare('UPDATE plants SET purchase_price = ? WHERE name = ? AND purchase_price = 0');
+    for (const [name, price] of Object.entries(v19PriceFix)) fix.run(price, name);
+    // 4) Pots pour coupes
+    const insPot = db.prepare(`INSERT INTO pots (${POT_COLS.join(',')}) VALUES (${POT_COLS.map((c) => '@' + c).join(',')})`);
+    for (const p of v19Pots) {
+      if (potId(p.name)) continue;
+      insPot.run(Object.fromEntries(POT_COLS.map((c) => [c, p[c] ?? null])));
+      n.pots++;
+    }
+    // 5) Compositions prêtes (coupes mixtes + lot de mini verres)
+    const insPack = db.prepare('INSERT INTO packs (name, description, price, active, featured, pot_id, extra_cost) VALUES (?,?,?,?,?,?,?)');
+    const insItem = db.prepare('INSERT INTO pack_items (pack_id, plant_id, pot_id, qty) VALUES (?,?,?,?) ON CONFLICT DO UPDATE SET qty = qty + excluded.qty');
+    for (const c of v19Coupes) {
+      if (db.prepare('SELECT 1 FROM packs WHERE name = ?').get(c.name)) continue;
+      const shared = c.pot ? potId(c.pot) : null;
+      const each = c.itemPot ? potId(c.itemPot) : null;
+      const items = c.items.map(([name, qty]) => [plantId(name), qty]).filter(([id]) => id);
+      if (!items.length || (c.pot && !shared) || (c.itemPot && !each)) continue;
+      const id = insPack.run(c.name, c.description, c.price, c.active, c.featured, shared, c.extra_cost || 0).lastInsertRowid;
+      for (const [pid, qty] of items) insItem.run(id, pid, shared ?? each, qty);
+      n.coupes++;
+    }
+    db.prepare("INSERT INTO settings (key, value) VALUES ('data_version', '19') ON CONFLICT(key) DO UPDATE SET value = '19'").run();
+  })();
+  console.log(`🌵 Plantes grasses : ${n.plants} plantes au dictionnaire, ${n.pots} pots coupe, ${n.coupes} compositions (coupes mixtes).`);
 }
 
 // v14 : le basilic est cultivé comme annuelle en Tunisie (on le ressème chaque printemps)

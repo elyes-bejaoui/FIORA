@@ -3,7 +3,7 @@
 // packs, et mise à jour automatique du stock.
 // =====================================================================
 import { getSettings } from './db.js';
-import { buildCombinations, realCost } from './pricing.js';
+import { buildCombinations, realCost, coupeCost } from './pricing.js';
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -39,16 +39,34 @@ export function listPacks(db, ctx, { activeOnly = true } = {}) {
   const packs = db.prepare(`SELECT * FROM packs ${activeOnly ? 'WHERE active = 1' : ''} ORDER BY featured DESC, price`).all();
   const items = db.prepare('SELECT * FROM pack_items WHERE pack_id = ?');
   return packs.map((pk) => {
+    // Coupe mixte : toutes les plantes dans le même pot (pk.pot_id)
+    const shared = pk.pot_id ? allPots.get(pk.pot_id) : null;
     const lines = items.all(pk.id).map((it) => {
       const plant = allPlants.get(it.plant_id);
-      const pot = allPots.get(it.pot_id);
-      const cost = plant && pot ? realCost(plant, pot, ctx.settings) : 0;
+      const pot = shared || allPots.get(it.pot_id);
+      const cost = shared ? round2(Number(plant?.purchase_price) || 0) : plant && pot ? realCost(plant, pot, ctx.settings) : 0;
       return {
-        plant_id: it.plant_id, pot_id: it.pot_id, qty: it.qty,
+        plant_id: it.plant_id, pot_id: shared ? shared.id : it.pot_id, qty: it.qty,
         plant_name: plant?.name, pot_name: pot?.name, cost,
-        in_stock: plant ? plant.stock_qty >= it.qty : false,
+        plant_emoji: plant?.emoji, plant_image: plant?.image_url || plant?.wiki_image || null,
+        in_stock: plant ? plant.stock_qty >= it.qty && (!shared || !!plant.in_shop) : false,
       };
     });
+    if (shared) {
+      const parts = coupeCost(lines.map((l) => ({ plant: allPlants.get(l.plant_id), qty: l.qty })), shared, pk.extra_cost, ctx.settings);
+      const { id, name, shape, color, accent, pattern, size, material, diameter_cm, category, has_drainage } = shared;
+      return {
+        ...pk,
+        is_coupe: true,
+        pot: { id, name, shape, color, accent, pattern, size, material, diameter_cm, category, has_drainage },
+        items: lines,
+        cost: parts.total,
+        cost_parts: parts,
+        profit: round2(pk.price - parts.total),
+        separate_price: 0,
+        available: lines.length > 0 && lines.every((l) => l.in_stock) && (shared.stock_qty == null || shared.stock_qty >= 1),
+      };
+    }
     const cost = round2(lines.reduce((s, l) => s + l.cost * l.qty, 0));
     const separate = lines.reduce((s, l) => {
       const c = ctx.combos.find((x) => x.plant_id === l.plant_id && x.pot_id === l.pot_id);
@@ -81,7 +99,11 @@ export function priceOrder(db, items, { gift_wrap = false } = {}) {
     if (it.pack_id) {
       const pk = packs.find((p) => p.id === Number(it.pack_id));
       if (!pk) throw new Error('Pack indisponible');
-      lines.push({ type: 'pack', pack_id: pk.id, plant: pk.name, pot: pk.items.map((l) => `${l.qty}× ${l.plant_name}`).join(', '), price: pk.price, cost: pk.cost, qty, contents: pk.items.map(({ plant_id, pot_id, qty: q }) => ({ plant_id, pot_id, qty: q })) });
+      const contents = pk.is_coupe
+        ? [...pk.items.map(({ plant_id, qty: q }) => ({ plant_id, qty: q })), { pot_id: pk.pot.id, qty: 1 }] // un seul pot pour toute la coupe
+        : pk.items.map(({ plant_id, pot_id, qty: q }) => ({ plant_id, pot_id, qty: q }));
+      const desc = pk.items.map((l) => `${l.qty}× ${l.plant_name}`).join(', ');
+      lines.push({ type: 'pack', pack_id: pk.id, plant: pk.name, pot: pk.is_coupe ? `${pk.pot.name} : ${desc}` : desc, price: pk.price, cost: pk.cost, qty, contents });
       for (const l of pk.items) needPlants.set(l.plant_id, (needPlants.get(l.plant_id) || 0) + l.qty * qty);
     } else {
       const c = ctx.combos.find((x) => x.plant_id === Number(it.plant_id) && x.pot_id === Number(it.pot_id));

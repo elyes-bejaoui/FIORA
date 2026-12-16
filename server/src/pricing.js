@@ -22,6 +22,25 @@ export function costParts(plant, pot, settings) {
   return p;
 }
 
+/**
+ * Coût réel d'une COUPE MIXTE : plusieurs plantes dans un seul pot.
+ * (plantes + pot + terreau + déco en plus + emballage) × (1 + frais %) + main-d'œuvre
+ */
+export function coupeCost(lines, pot, extra, settings) {
+  const plants = lines.reduce((s, l) => s + (Number(l.plant?.purchase_price) || 0) * l.qty, 0);
+  const p = {
+    plants,
+    pot: Number(pot?.purchase_price) || 0,
+    substrate: settings.substrate_cost || 0,
+    extra: Number(extra) || 0,
+    packaging: settings.packaging_cost || 0,
+  };
+  p.overhead = round2((p.plants + p.pot + p.substrate + p.extra + p.packaging) * ((settings.overhead_pct || 0) / 100));
+  p.labor = settings.labor_cost || 0;
+  p.total = round2(p.plants + p.pot + p.substrate + p.extra + p.packaging + p.overhead + p.labor);
+  return p;
+}
+
 export function realCost(plant, pot, settings) {
   return costParts(plant, pot, settings).total;
 }

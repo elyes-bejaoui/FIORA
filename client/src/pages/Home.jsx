@@ -22,6 +22,7 @@ const STEPS = [
 ];
 
 export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61595878661464';
+export const INSTAGRAM_URL = 'https://www.instagram.com/fioraa_2026/';
 
 export default function Home() {
   const { user, ready, isAdmin } = useAuth();
@@ -57,6 +58,7 @@ export default function Home() {
   const month = new Date().getMonth() + 1;
   const seasonal = plants.filter((p) => inSeason(p, month) && p.stock_qty > 0);
   const facebook = data?.facebook_url || FACEBOOK_URL;
+  const instagram = data?.instagram_url || INSTAGRAM_URL;
   const find = (c) => [plants.find((p) => p.id === c.plant_id), pots.find((p) => p.id === c.pot_id)];
   const minPrice = data?.combos?.length ? Math.min(...data.combos.filter((c) => plants.find((p) => p.id === c.plant_id)?.stock_qty > 0).map((c) => c.price)) : null;
   const wa = data?.whatsapp && !data.whatsapp.includes('X') ? `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(t("Bonjour FIORA 🌿, j’aimerais des conseils pour une plante."))}` : null;
@@ -73,6 +75,7 @@ export default function Home() {
             <Link to="/composer" className="btn primary big">{t("🪴 Composer ma plante")}</Link>
             <Link to="/cadeaux" className="btn big light">{t("🎁 Idées cadeaux")}</Link>
             <a href={facebook} target="_blank" rel="noreferrer" className="btn big share-fb">{t("📘 FIORA sur Facebook")}</a>
+            <a href={instagram} target="_blank" rel="noreferrer" className="btn big insta">{t("📸 FIORA sur Instagram")}</a>
           </div>
           {Number.isFinite(minPrice) && <p className="hero-note">{t('Compositions à partir de {prix} · Carthage, Tunisie', { prix: money(minPrice, data.currency) })}</p>}
         </div>
@@ -246,14 +249,14 @@ export default function Home() {
         <div className="row-btns center-row">
           {wa && <a className="btn whatsapp big" href={wa} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
           <a className="btn share-fb big" href={facebook} target="_blank" rel="noreferrer">{t("📘 Notre page Facebook")}</a>
-          {data?.instagram_url && <a className="btn insta big" href={data.instagram_url} target="_blank" rel="noreferrer">📸 Instagram</a>}
+          <a className="btn insta big" href={instagram} target="_blank" rel="noreferrer">📸 Instagram</a>
           <Link to="/composer" className="btn primary big">{t("🪴 Composer ma plante")}</Link>
         </div>
       </section>
 
       <footer className="home-footer muted small">
         © {new Date().getFullYear()} FIORA — Green Carthage by Elyes · Carthage, Tunisie ·{' '}
-        <a href={facebook} target="_blank" rel="noreferrer">Facebook</a> · <Link to="/entreprises">{t('Entreprises')}</Link> · <Link to="/cadeaux">{t('Cadeaux')}</Link>
+        <a href={facebook} target="_blank" rel="noreferrer">Facebook</a> · <a href={instagram} target="_blank" rel="noreferrer">Instagram</a> · <Link to="/entreprises">{t('Entreprises')}</Link> · <Link to="/cadeaux">{t('Cadeaux')}</Link>
       </footer>
     </div>
   );

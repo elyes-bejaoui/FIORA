@@ -4,7 +4,7 @@ import Modal from './Modal.jsx';
 import PotPreview from './PotPreview.jsx';
 import { PLACEMENTS } from './PlacementScene.jsx';
 import { POT_SHAPES, POT_PATTERNS } from './potShapes.js';
-import { CATEGORIES, GAMMES, SIZES, DIFFICULTY, TOXICITY, POT_CATEGORIES, WATER_NEED, MONTHS, money } from '../utils.js';
+import { CATEGORIES, SUCC_TYPES, GAMMES, SIZES, DIFFICULTY, TOXICITY, POT_CATEGORIES, WATER_NEED, MONTHS, money } from '../utils.js';
 
 export function PhotoInput({ value, onChange }) {
   const [busy, setBusy] = useState(false);
@@ -83,6 +83,9 @@ export function PlantForm({ plant, onClose, onSaved }) {
           <label>Nom latin<input value={p.latin_name || ''} onChange={set('latin_name')} /></label>
           <label>Emoji<input value={p.emoji || ''} onChange={set('emoji')} maxLength={4} /></label>
           <label>Catégorie<select value={p.category} onChange={set('category')}>{Object.entries(CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></label>
+          {p.category === 'succulente' && (
+            <label>Famille (plante grasse)<select value={p.succ_type || ''} onChange={set('succ_type')}><option value="">—</option>{Object.entries(SUCC_TYPES).map(([k, v]) => <option key={k} value={k}>{v.icon} {v.label}</option>)}</select></label>
+          )}
           <label>Taille<select value={p.size} onChange={set('size')}>{Object.entries(SIZES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
           <label>Gamme<select value={p.gamme} onChange={set('gamme')}>{Object.entries(GAMMES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></label>
           <label>Prix d’achat (DT)<input type="number" step="0.1" min="0" value={p.purchase_price} onChange={set('purchase_price')} /></label>
@@ -263,18 +266,29 @@ export function PotForm({ pot, onClose, onSaved }) {
 export function PackForm({ pack, data, onClose, onSaved }) {
   const shopPlants = data.plants.filter((p) => p.in_shop);
   const shopPots = data.pots.filter((p) => p.in_shop);
-  const [p, setP] = useState({ name: '', description: '', price: '', active: 1, featured: 0, image_url: null, ...pack, items: pack.items?.map(({ plant_id, pot_id, qty }) => ({ plant_id, pot_id, qty })) || [] });
+  const [p, setP] = useState({ name: '', description: '', price: '', active: 1, featured: 0, image_url: null, pot_id: null, extra_cost: 3, ...pack, items: pack.items?.map(({ plant_id, pot_id, qty }) => ({ plant_id, pot_id, qty })) || [] });
   const [error, setError] = useState('');
+  const coupe = !!p.pot_id; // coupe mixte : toutes les plantes dans un seul pot
+  // Pour une coupe, toutes les plantes du dictionnaire sont possibles (à mettre « en boutique » pour la vendre)
+  const plantChoices = coupe ? [...data.plants].sort((a, b) => (b.category === 'succulente') - (a.category === 'succulente') || a.name.localeCompare(b.name)) : shopPlants;
+  const coupePots = data.pots.filter((x) => x.shape === 'bol' || x.material === 'verre' || /coupe|jardini|rondin|bocal/i.test(x.name));
+  const plantOf = (it) => data.plants.find((x) => x.id === Number(it.plant_id));
+  const potOf = data.pots.find((x) => x.id === Number(p.pot_id));
+  const s = data.settings || {};
+  const coupeBase = p.items.reduce((sum, it) => sum + (Number(plantOf(it)?.purchase_price) || 0) * it.qty, 0)
+    + (Number(potOf?.purchase_price) || 0) + Number(s.substrate_cost || 0) + Number(p.extra_cost || 0) + Number(s.packaging_cost || 0);
+  const coupeCost = Math.round((coupeBase * (1 + Number(s.overhead_pct || 0) / 100) + Number(s.labor_cost || 0)) * 100) / 100;
   const combo = (it) => data.combos.find((c) => c.plant_id === Number(it.plant_id) && c.pot_id === Number(it.pot_id));
-  const cost = p.items.reduce((s, it) => s + (combo(it)?.cost || 0) * it.qty, 0);
-  const separate = p.items.reduce((s, it) => s + (combo(it)?.price || 0) * it.qty, 0);
+  const cost = coupe ? coupeCost : p.items.reduce((s, it) => s + (combo(it)?.cost || 0) * it.qty, 0);
+  const separate = coupe ? 0 : p.items.reduce((s, it) => s + (combo(it)?.price || 0) * it.qty, 0);
   const profit = Number(p.price || 0) - cost;
+  const notInShop = coupe ? p.items.map(plantOf).filter((x) => x && !x.in_shop) : [];
   const setItem = (i, k, v) => setP({ ...p, items: p.items.map((it, j) => (j === i ? { ...it, [k]: Number(v) } : it)) });
 
   const save = async (e) => {
     e.preventDefault();
     try {
-      await api.admin.savePack({ ...p, price: Number(p.price) });
+      await api.admin.savePack({ ...p, price: Number(p.price), pot_id: coupe ? Number(p.pot_id) : null, extra_cost: coupe ? Number(p.extra_cost) || 0 : 0 });
       onSaved();
     } catch (err) {
       setError(err.message);
@@ -282,7 +296,7 @@ export function PackForm({ pack, data, onClose, onSaved }) {
   };
 
   return (
-    <Modal title={pack.id ? `Modifier : ${pack.name}` : 'Nouveau pack'} onClose={onClose} wide>
+    <Modal title={pack.id ? `Modifier : ${pack.name}` : 'Nouveau pack ou coupe'} onClose={onClose} wide>
       <form className="form" onSubmit={save}>
         <div className="form-grid">
           <label>Nom *<input required value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} placeholder="Pack découverte, Coffret cadeau…" /></label>
@@ -292,21 +306,43 @@ export function PackForm({ pack, data, onClose, onSaved }) {
         </div>
         <label>Description<textarea rows={2} value={p.description || ''} onChange={(e) => setP({ ...p, description: e.target.value })} /></label>
 
-        <h3>Contenu du pack</h3>
+        <label className="toggle">
+          <input type="checkbox" checked={coupe} onChange={(e) => setP({ ...p, pot_id: e.target.checked ? (coupePots[0] || data.pots[0])?.id : null })} />
+          🌵 Coupe mixte : toutes les plantes dans <strong>un seul pot</strong>
+        </label>
+        {coupe && (
+          <div className="form-grid">
+            <label>Pot de la coupe
+              <select value={p.pot_id} onChange={(e) => setP({ ...p, pot_id: Number(e.target.value) })}>
+                {coupePots.length > 0 && <optgroup label="Coupes et contenants">{coupePots.map((x) => <option key={x.id} value={x.id}>{x.name} — {money(x.purchase_price)}{x.has_drainage ? '' : ' (sans trou)'}</option>)}</optgroup>}
+                <optgroup label="Autres pots">{data.pots.filter((x) => !coupePots.includes(x)).map((x) => <option key={x.id} value={x.id}>{x.name} — {money(x.purchase_price)}</option>)}</optgroup>
+              </select>
+            </label>
+            <label>Déco en plus : sable, gravier, marbre, mousse (DT)<input type="number" step="0.5" min="0" value={p.extra_cost} onChange={(e) => setP({ ...p, extra_cost: e.target.value })} /></label>
+          </div>
+        )}
+        {coupe && potOf && !potOf.has_drainage && <div className="notice warn">Ce contenant n’a pas de trou : couche de gravier au fond et arrosage à la cuillère, une fois par mois.</div>}
+
+        <h3>{coupe ? 'Plantes de la coupe' : 'Contenu du pack'}</h3>
         {p.items.map((it, i) => (
           <div key={i} className="pack-row">
             <select value={it.plant_id} onChange={(e) => setItem(i, 'plant_id', e.target.value)}>
-              {shopPlants.map((x) => <option key={x.id} value={x.id}>{x.name} (stock {x.stock_qty})</option>)}
+              {plantChoices.map((x) => <option key={x.id} value={x.id}>{x.name} (stock {x.stock_qty}{x.in_shop ? '' : ', hors boutique'})</option>)}
             </select>
-            <select value={it.pot_id} onChange={(e) => setItem(i, 'pot_id', e.target.value)}>
-              {shopPots.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-            </select>
+            {!coupe && (
+              <select value={it.pot_id} onChange={(e) => setItem(i, 'pot_id', e.target.value)}>
+                {shopPots.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              </select>
+            )}
             <input type="number" min="1" value={it.qty} onChange={(e) => setItem(i, 'qty', e.target.value)} />
-            <span className="muted small">coût {money(combo(it)?.cost || 0)}</span>
+            <span className="muted small">{coupe ? `achat ${money((Number(plantOf(it)?.purchase_price) || 0) * it.qty)}` : `coût ${money(combo(it)?.cost || 0)}`}</span>
             <button type="button" className="icon-btn" onClick={() => setP({ ...p, items: p.items.filter((_, j) => j !== i) })}>🗑️</button>
           </div>
         ))}
-        <button type="button" className="btn ghost" onClick={() => setP({ ...p, items: [...p.items, { plant_id: shopPlants[0]?.id, pot_id: shopPots[0]?.id, qty: 1 }] })}>+ Ajouter une composition</button>
+        <button type="button" className="btn ghost" onClick={() => setP({ ...p, items: [...p.items, { plant_id: (coupe ? plantChoices : shopPlants)[0]?.id, pot_id: shopPots[0]?.id, qty: 1 }] })}>{coupe ? '+ Ajouter une plante' : '+ Ajouter une composition'}</button>
+        {notInShop.length > 0 && (
+          <div className="notice warn">Pas encore en boutique : {notInShop.map((x) => x.name).join(', ')}. Les clients verront la coupe « indisponible » tant que ces plantes ne sont pas en boutique et en stock (Coûts → Plantes).</div>
+        )}
 
         <div className={`notice ${profit < 0 ? 'danger' : 'ok'}`}>
           Coût réel : <strong>{money(cost)}</strong> · Prix séparé : {money(separate)} · Bénéfice : <strong>{money(profit)}</strong>
