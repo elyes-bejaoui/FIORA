@@ -37,6 +37,13 @@ export default function Costs() {
 }
 
 // ---------- Alerte de stock : regroupée par plante, lisible d'un coup d'œil ----------
+// Même calcul que le serveur (costParts dans server/src/pricing.js), pour les aperçus.
+const round2 = (n) => Math.round(n * 100) / 100;
+function previewCost(plantPrice, potPrice, s) {
+  const base = Number(plantPrice) + Number(potPrice) + Number(s.substrate_cost) + Number(s.packaging_cost || 0);
+  return round2(base + round2((base * Number(s.overhead_pct)) / 100) + Number(s.labor_cost || 0));
+}
+
 function splitName(name) {
   // « Bougainvillier (rouge) » → Bougainvillier / rouge · « Croton 'Petra' » → Croton / Petra
   const m = name.match(/^(.*?)\s*(?:\((.+)\)|'(.+)'|—\s*(.+))\s*$/);
@@ -726,7 +733,7 @@ function SettingsTab({ data, reload }) {
   const [s, setS] = useState(data.settings);
   const [msg, setMsg] = useState('');
   const [sim, setSim] = useState({ plant: 10, pot: 8 });
-  const simCost = Math.round(((Number(sim.plant) + Number(sim.pot) + Number(s.substrate_cost) + Number(s.packaging_cost || 0)) * (1 + Number(s.overhead_pct) / 100) + Number(s.labor_cost || 0)) * 100) / 100;
+  const simCost = previewCost(sim.plant, sim.pot, s);
   const simPrice = Math.ceil(simCost * Number(s.markup));
 
   const save = async (e) => {
@@ -1020,7 +1027,7 @@ function ManualSaleForm({ data, onClose, onSaved }) {
   const costOf = (l) => {
     const p = data.plants.find((x) => x.id === Number(l.plant_id));
     const po = data.pots.find((x) => x.id === Number(l.pot_id));
-    return p && po ? Math.round((p.purchase_price + po.purchase_price + s.substrate_cost) * (1 + s.overhead_pct / 100) * 100) / 100 : 0;
+    return p && po ? previewCost(p.purchase_price, po.purchase_price, s) : 0;
   };
   const total = f.lines.reduce((t, l) => t + (Number(l.unit_price) || 0) * l.qty, 0);
   const cost = f.lines.reduce((t, l) => t + costOf(l) * l.qty, 0);

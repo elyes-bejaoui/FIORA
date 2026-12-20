@@ -48,7 +48,7 @@ export default function Home() {
       out.push({ key: `c${c.plant_id}-${c.pot_id}`, url: c.image_url, plant: p, sub: po.name, price: c.price, to: `/c/${p.id}/${po.id}` });
     }
     for (const p of plants) {
-      if (!p.image_url?.startsWith('/uploads/') || seen.has(p.image_url)) continue;
+      if (!/^(https:\/\/[\w-]+\.public\.blob\.vercel-storage\.com)?\/uploads\//.test(p.image_url || '') || seen.has(p.image_url)) continue;
       seen.add(p.image_url);
       out.push({ key: `p${p.id}`, url: p.image_url, plant: p, sub: null, price: null, to: `/composer?plant=${p.id}` });
     }

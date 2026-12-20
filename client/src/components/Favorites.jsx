@@ -2,6 +2,7 @@
 // Favoris du client : gardés dans le navigateur (pas besoin de compte).
 // =====================================================================
 import { useEffect, useState } from 'react';
+import { t } from '../i18n.js';
 
 const KEY = 'fiora-favorites';
 const read = () => {
@@ -41,8 +42,8 @@ export function FavButton({ plantId, className = 'bk-fav' }) {
       type="button"
       className={on ? `${className} on` : className}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); fav.toggle(plantId); }}
-      aria-label={on ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-      title={on ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+      aria-label={t(on ? 'Retirer des favoris' : 'Ajouter aux favoris')}
+      title={t(on ? 'Retirer des favoris' : 'Ajouter aux favoris')}
     >
       <HeartIcon on={on} />
     </button>

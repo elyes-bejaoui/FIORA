@@ -63,7 +63,7 @@ function Profile() {
           <AvatarPicker />
           <div>
             <h1>{t('Bonjour {nom} 🌿', { nom: user.name.split(' ')[0] })}</h1>
-            <p className="muted">{user.email} {user.has_google && t('· compte Google')} {isAdmin && <span className="tag tag-premium">Administrateur</span>}</p>
+            <p className="muted">{user.email} {user.has_google && t('· compte Google')} {isAdmin && <span className="tag tag-premium">{t('Administrateur')}</span>}</p>
           </div>
         </div>
         <button className="btn ghost" onClick={logout}>{t("Se déconnecter")}</button>
@@ -95,7 +95,7 @@ function Profile() {
         <div className="preview-card">
           <h3>{t("Mes commandes")}</h3>
           {!orders ? (
-            <p className="muted">Chargement…</p>
+            <p className="muted">{t('Chargement…')}</p>
           ) : orders.length === 0 ? (
             <p className="muted">{t('Aucune commande pour l’instant.')} <Link to="/composer">{t('Composer ma première plante →')}</Link></p>
           ) : (
