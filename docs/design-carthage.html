@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIORA, charte Carthage (page d’exemple)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500..700&display=swap">
+<link rel="stylesheet" href="../client/src/carthage.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:var(--t-texte)/1.6 var(--police-texte);overflow-x:hidden}
+h1,h2,h3{font-family:var(--police-titre);color:var(--titre);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:var(--t-h1);line-height:1.02;letter-spacing:-.015em}h2{font-size:var(--t-h2)}h3{font-size:var(--t-h3)}
+[dir=rtl] h1{line-height:1.3;letter-spacing:0}[dir=rtl] :is(h2,h3){line-height:1.4}
+p{margin:0}a{color:var(--lien)}img{display:block;max-width:100%}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.large{width:min(100% - 32px,1180px);margin-inline:auto}
+.partie{padding-block:var(--e-section)}.partie>h2,.large>h2{margin-bottom:var(--e5)}
+.doux{color:var(--encre-douce)}.petit{font-size:var(--t-petit)}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* réglages de la page d'exemple */
+.reglages{background:var(--bleu-nuit);color:#fff;font-size:var(--t-petit)}.reglages .large{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-block:8px}.reglages span{margin-inline-end:auto}
+.reglages button{background:none;border:1px solid #ffffff80;color:#fff;border-radius:var(--r-champ);padding:5px 12px;cursor:pointer}
+/* en-tête */
+.tete{background:var(--surface);position:sticky;top:0;z-index:5}.tete .large{display:flex;align-items:center;gap:var(--e5);padding-block:12px}
+.marque{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 1.6rem/1 var(--police-titre);color:var(--titre);letter-spacing:.04em}.marque img{width:48px;height:48px}
+.nav{display:flex;gap:4px;margin-inline-start:auto}.nav a{color:var(--encre);text-decoration:none;padding:9px 13px;border-radius:var(--r-champ)}.nav a:hover{background:var(--bleu-voile)}.nav a[aria-current]{color:var(--lien);font-weight:600}
+.rond{position:relative;display:grid;place-items:center;width:44px;height:44px;border:0;background:none;border-radius:var(--r-champ);cursor:pointer;color:var(--titre)}.rond:hover{background:var(--bleu-voile)}.rond b{position:absolute;top:1px;inset-inline-end:0;min-width:19px;height:19px;border-radius:99px;background:#b02469;color:#fff;font:600 .75rem/19px var(--police-texte);text-align:center}
+/* boutons, champs, pastilles */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:var(--r-champ);border:1.500px solid var(--lien);background:transparent;color:var(--lien);font-weight:600;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--bleu-voile)}.btn.plein{background:var(--action);border-color:var(--action);color:var(--sur-action)}.btn.plein:hover{background:var(--action-survol);border-color:var(--action-survol)}
+.btn:disabled{background:var(--trait);border-color:var(--trait);color:var(--encre-douce);cursor:not-allowed}
+.rang{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.champ{display:grid;gap:6px;font-weight:600}.champ input{min-height:48px;border:1.500px solid var(--trait-fort);border-radius:var(--r-champ);background:var(--surface);padding:0 14px;font-weight:400;width:100%}.champ input:focus{outline:3px solid var(--focus);outline-offset:1px}
+.pastille{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--r-carreau);font-size:var(--t-petit);font-weight:600}
+.olive{background:var(--olive-voile);color:var(--olive)}.terre{background:var(--terre-voile);color:var(--terre)}.bougain{background:var(--bougain-voile);color:var(--bougain)}.rouge{background:var(--rouge-voile);color:var(--rouge)}
+.filtre{border:1.500px solid var(--trait);background:var(--surface);border-radius:99px;padding:8px 16px;cursor:pointer}.filtre[aria-pressed=true]{background:var(--titre);border-color:var(--titre);color:var(--fond)}
+/* accueil */
+.hero .large{display:grid;gap:40px;padding-block:clamp(28px,5vw,64px) clamp(48px,6vw,80px)}.hero p{font-size:var(--t-grand);max-width:38ch;margin-block:20px 28px}.hero .m-porte{width:min(78vw,400px);justify-self:center;margin:12px}
+@media(min-width:860px){.hero .large{grid-template-columns:1.25fr 1fr;align-items:center}.hero .m-porte{justify-self:end}}
+/* produits */
+.produits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}@media(min-width:860px){.produits{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}}
+.produit{color:inherit;text-decoration:none}.produit .photo{position:relative;display:block;border-radius:var(--r-carreau);overflow:hidden}.produit img{width:100%;aspect-ratio:4/5;object-fit:cover}.produit .pastille{position:absolute;inset-inline-start:10px;bottom:10px}
+.produit strong{display:block;margin-top:12px;font:600 1.25rem/1.3 var(--police-titre);color:var(--titre)}.produit:hover strong{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}.produit span.prix{font-size:1.0625rem}
+/* planche botanique */
+.bande{background:var(--bande)}
+.planche{background:var(--surface);border-radius:var(--r-carte);display:grid;overflow:hidden;box-shadow:var(--ombre-carte)}@media(min-width:860px){.planche{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.planche>img{width:100%;height:100%;min-height:320px;max-height:820px;object-fit:cover}.planche .corps{padding:clamp(20px,4vw,48px);display:grid;gap:26px;align-content:start}
+.noms h3{font-size:clamp(2.200rem,5vw,3.250rem)}.noms p{font-size:var(--t-grand);color:var(--encre-douce);display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:4px}
+.besoins{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:20px 28px;margin:0;padding:0;list-style:none}.besoins li{display:grid;grid-template-columns:44px 1fr;gap:0 12px}.besoins .ic{grid-row:span 2;width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r-carreau);background:var(--bleu-voile);color:var(--lien)}.besoins b{line-height:1.4}.besoins li>span:last-child{line-height:1.45}
+.mois{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:10px}.mois span{font-size:.75rem;text-align:center;color:var(--encre-douce)}.mois span::before{content:'';display:block;height:26px;border-radius:2px;background:var(--trait);margin-bottom:4px}.mois .on{color:var(--encre);font-weight:600}.mois .on::before{background:var(--bougain)}.mois .ici::before{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--titre)}
+.avis{display:grid;gap:18px}@media(min-width:620px){.avis{grid-template-columns:1fr 1fr}}.avis div{border-top:4px solid var(--olive);padding-top:12px}.avis .eviter{border-color:var(--terre)}.avis h4{margin:0 0 4px;font:600 1.200rem/1.3 var(--police-titre);color:var(--titre)}
+/* espace client */
+.deux{display:grid;gap:40px}.deux h2{margin-bottom:var(--e5)}@media(min-width:860px){.deux{grid-template-columns:7fr 5fr;gap:72px}}.form{display:grid;gap:18px}
+.commande{display:flex;gap:16px;align-items:center;margin-bottom:26px}.commande img{width:76px;height:76px;object-fit:cover;border-radius:var(--r-carreau)}
+.etapes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr)}.etapes li{position:relative;text-align:center;font-size:var(--t-petit);padding-top:36px;color:var(--encre-douce);line-height:1.3}.etapes li::before{content:'';position:absolute;top:0;left:50%;width:26px;height:26px;margin-inline-start:-13px;border-radius:50%;background:var(--surface);border:3px solid var(--trait-fort);z-index:1}[dir=rtl] .etapes li::before{margin:0 0 0 -13px}.etapes li+li::after{content:'';position:absolute;top:11px;inset-inline-end:50%;width:100%;height:5px;background:var(--trait)}.etapes .fait{color:var(--encre)}.etapes .fait::before{background:var(--action);border-color:var(--action)}.etapes .fait+.fait::after{background:repeating-linear-gradient(90deg,var(--action) 0 6px,transparent 6px 8px)}.etapes .ici{font-weight:700}.etapes .ici::before{box-shadow:0 0 0 5px var(--bleu-voile)}
+/* gestion */
+.defile{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}th{text-align:start;font-weight:600;font-size:var(--t-petit);color:var(--encre-douce);border-bottom:2px solid var(--trait-fort);padding:8px 12px}td{padding:11px 12px;border-bottom:1px solid var(--trait)}tbody tr:hover{background:var(--bleu-voile)}.n{text-align:end}
+.vide{display:grid;justify-items:center;text-align:center;gap:14px;padding:36px 20px;border:1.500px solid var(--trait);border-radius:var(--r-carte)}.vide .m-carreaux{width:128px;height:64px}
+.charge{height:16px;width:240px;max-width:100%;background:repeating-linear-gradient(90deg,var(--trait) 0 14px,transparent 14px 17px);position:relative;overflow:hidden}.charge::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--action) 0 14px,transparent 14px 17px);animation:c 1.800s steps(14) infinite}@keyframes c{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@media(prefers-reduced-motion:reduce){.charge::after{animation:none;clip-path:inset(0 50% 0 0)}}
+/* référence */
+.couleurs{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}@media(min-width:700px){.couleurs{grid-template-columns:repeat(4,1fr)}}.couleurs div{border-radius:var(--r-carreau);min-height:132px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;line-height:1.35}.couleurs div.clair{color:#18283a;box-shadow:inset 0 0 0 1px #18283a26}.couleurs b{font:600 1.200rem var(--police-titre)}
+.motifs{display:grid;gap:32px}@media(min-width:760px){.motifs{grid-template-columns:1fr 1fr}}.motifs figure{margin:0}.motifs figcaption{margin-top:10px}.motifs .m-carreaux,.motifs .m-moucharabieh{height:128px}.motifs .m-tresse,.motifs .m-tesselles{margin-block:44px}
+footer{background:var(--bleu-nuit);color:#dbe6f0}footer .large{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding-block:36px}footer a{color:#fff}footer .marque{color:#fff;margin-inline-end:auto}
+@media(max-width:859px){.nav{display:none}.tete .rond:first-of-type{margin-inline-start:auto}.hero .btn{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="loupe" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.200-4.200"/></symbol>
+<symbol id="sac" viewBox="0 0 24 24"><path d="M5 9h14l1 12H4zM8.500 11V7a3.500 3.500 0 0 1 7 0v4"/></symbol>
+<symbol id="soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/></symbol>
+<symbol id="goutte" viewBox="0 0 24 24"><path d="M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3ZM9 15a3 3 0 0 0 3 3"/></symbol>
+<symbol id="thermo" viewBox="0 0 24 24"><path d="M9.500 13.500V5a2.500 2.500 0 0 1 5 0v8.500a4.500 4.500 0 1 1-5 0ZM12 9v8"/></symbol>
+<symbol id="main" viewBox="0 0 24 24"><path d="M12 21v-9M12 14c0-4-2.500-6.500-7.500-6.500C4.500 12 7 14 12 14ZM12 12c0-4.500 2.500-8 7.500-8C19.500 9 17 12 12 12ZM7 21h10"/></symbol>
+<symbol id="patte" viewBox="0 0 24 24"><path d="M12 12c-3 0-5.500 3.500-5.500 6 0 1.500 1 2.500 2.500 2.500 1.200 0 2-.5 3-.5s1.800.5 3 .5c1.500 0 2.500-1 2.500-2.500 0-2.500-2.500-6-5.500-6Z"/><ellipse cx="5" cy="11" rx="1.600" ry="2.200"/><ellipse cx="9.500" cy="6" rx="1.600" ry="2.400"/><ellipse cx="14.500" cy="6" rx="1.600" ry="2.400"/><ellipse cx="19" cy="11" rx="1.600" ry="2.200"/></symbol>
+</defs></svg>
+
+<div class="reglages"><div class="large"><span>Page d’exemple de la charte. L’application n’est pas modifiée.</span><button id="theme" aria-pressed="false">Mode sombre</button><button id="langue">العربية</button></div></div>
+
+<header class="tete"><div class="large">
+<a class="marque" href="#"><img src="../client/public/images/logo.png" alt="">FIORA</a>
+<nav class="nav"><a href="#" aria-current="page" data-ar="الرئيسية">Accueil</a><a href="#" data-ar="المتجر">Boutique</a><a href="#" data-ar="ركّب نبتتك">Composer</a><a href="#" data-ar="هدايا">Cadeaux</a><a href="#" data-ar="القاموس">Dictionnaire</a></nav>
+<button class="rond" aria-label="Rechercher"><svg class="i"><use href="#loupe"/></svg></button><button class="rond" aria-label="Panier, 2 articles"><svg class="i"><use href="#sac"/></svg><b>2</b></button>
+</div><div class="m-tesselles"></div></header>
+
+<section class="hero m-moucharabieh"><div class="large"><div>
+<h1 data-ar="نباتات نزرعها في أصصها يدويًا في قرطاج">Des plantes rempotées à la main, à Carthage</h1>
+<p data-ar="نبتتك، أصيصك، لونك: نحن نزرع ونزيّن لك.">Ta plante, ton pot, ta couleur : on rempote et on décore pour toi.</p>
+<div class="rang"><a class="btn plein" href="#" data-ar="ركّب نبتتي">Composer ma plante</a><a class="btn" href="#" data-ar="زيارة المتجر">Voir la boutique</a></div></div>
+<div class="m-porte"><img src="../client/public/uploads/fiora-jasmin-nabeul.jpg" alt="Jasmin dans un pot bleu et blanc de Nabeul" style="object-position:50% 70%"></div>
+</div></section>
+<div class="m-tresse"></div>
+
+<section class="partie large"><h2 data-ar="المتجر">Boutique</h2>
+<div class="rang" style="margin-bottom:28px"><button class="filtre" aria-pressed="true" data-ar="كل المتجر">Toute la boutique</button><button class="filtre" aria-pressed="false" data-ar="نباتات داخلية">Plantes d’intérieur</button><button class="filtre" aria-pressed="false" data-ar="نباتات عصارية">Plantes grasses</button><button class="filtre" aria-pressed="false" data-ar="مزهرة">Fleuries</button></div>
+<div class="produits">
+<a class="produit" href="#"><span class="photo m-coin"><img src="../client/public/uploads/1796206816329-34ebebe2.jpg" alt=""></span><strong data-ar="لسان الحماة">Sansevieria</strong><span class="prix" data-ar="48 د.ت">48 DT</span></a>
+<a class="produit" href="#"><span class="photo"><img src="../client/public/uploads/fiora-kalanchoe.jpg" alt=""><span class="pastille terre" data-ar="آخر قطعة">Dernière pièce</span></span><strong data-ar="كالانشو">Kalanchoe</strong><span class="prix" data-ar="22 د.ت">22 DT</span></a>
+<a class="produit" href="#"><span class="photo"><img src="../client/public/uploads/fiora-cactus.jpg" alt=""></span><strong data-ar="صبار">Cactus</strong><span class="prix" data-ar="23 د.ت">23 DT</span></a>
+<a class="produit" href="#"><span class="photo m-coin"><img src="../client/public/uploads/fiora-cordyline-compo.jpg" alt=""><span class="pastille olive" data-ar="متوفرة">Disponible</span></span><strong data-ar="كوردلين">Cordyline 'Red Edge'</strong><span class="prix" data-ar="55 د.ت">55 DT</span></a>
+</div></section>
+
+<section class="bande partie"><div class="large"><h2 data-ar="بطاقة العناية">Fiche d’entretien</h2>
+<article class="planche"><img src="../client/public/uploads/fiora-kalanchoe.jpg" alt="Kalanchoe dans un pot vert"><div class="corps">
+<div class="noms"><h3 data-ar="كالانشو">Kalanchoe</h3><p><span lang="ar" dir="rtl" data-ar="Kalanchoe">كالانشو</span><em lang="la">Kalanchoe blossfeldiana</em></p></div>
+<div class="rang"><span class="pastille bougain" data-ar="في موسمها">De saison</span><span class="pastille rouge"><svg class="i" style="width:18px;height:18px"><use href="#patte"/></svg><span data-ar="سامة للقطط والكلاب">Toxique pour les chats et les chiens</span></span></div>
+<ul class="besoins">
+<li><span class="ic"><svg class="i"><use href="#soleil"/></svg></span><b data-ar="الضوء">Lumière</b><span data-ar="ضوء كثير وشمس خفيفة.">Beaucoup de lumière, soleil doux.</span></li>
+<li><span class="ic"><svg class="i"><use href="#goutte"/></svg></span><b data-ar="السقي في الصيف">Arrosage en été</b><span data-ar="كل 7 إلى 10 أيام، وتجف التربة بينهما.">Tous les 7 à 10 jours, terre sèche entre deux.</span></li>
+<li><span class="ic"><svg class="i"><use href="#thermo"/></svg></span><b data-ar="الحرارة">Température</b><span data-ar="من 12 إلى 28 درجة.">12 à 28 °C.</span></li>
+<li><span class="ic"><svg class="i"><use href="#main"/></svg></span><b data-ar="العناية">Entretien</b><span style="color:var(--olive)"><span class="m-mesure" aria-hidden="true"><i class="on"></i><i></i><i></i></span> <span data-ar="سهل">Facile</span></span></li></ul>
+<div><b data-ar="أفضل موسم">Meilleure saison</b><div class="mois"><span class="on">J</span><span class="on">F</span><span class="on">M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span class="on">N</span><span class="on ici">D</span></div></div>
+<div class="avis"><div><h4 data-ar="نصيحة لتونس">Conseil pour Tunis</h4><p data-ar="اقطع الأزهار الذابلة.">Couper les fleurs fanées.</p></div><div class="eviter"><h4 data-ar="أخطاء يجب تجنبها">Erreurs à éviter</h4><p data-ar="سيقان رخوة: ماء زائد.">Tiges molles : excès d’eau.</p></div></div>
+<div class="rang"><a class="btn plein" href="#" data-ar="أضف إلى السلة">Ajouter au panier</a><button class="btn" data-ar="مشاركة">Partager</button></div>
+</div></article></div></section>
+
+<section class="partie large deux"><div><h2 data-ar="طلباتي">Mes commandes</h2>
+<div class="commande"><img src="../client/public/uploads/1796206816329-34ebebe2.jpg" alt=""><div><h3 data-ar="الطلب رقم 24">Commande n°24</h3><p class="doux" data-ar="لسان الحماة، أصيص أبيض، 48 د.ت">Sansevieria, pot blanc, 48 DT</p></div></div>
+<ol class="etapes"><li class="fait" data-ar="مستلم">Reçue</li><li class="fait" data-ar="مؤكد">Confirmée</li><li class="fait ici" aria-current="step" data-ar="قيد التحضير">En préparation</li><li data-ar="جاهزة">Prête</li><li data-ar="تم التسليم">Remise</li></ol></div>
+<form class="form" onsubmit="return false"><h2 style="margin:0" data-ar="تسجيل الدخول">Se connecter</h2><label class="champ"><span data-ar="البريد الإلكتروني">Email</span><input type="email" autocomplete="off"></label><label class="champ"><span data-ar="كلمة السر">Mot de passe</span><input type="password" autocomplete="off"></label><button class="btn plein" data-ar="تسجيل الدخول">Se connecter</button></form></section>
+
+<section class="large" style="padding-bottom:var(--e-section)"><h2 data-ar="الأزرار والحالات">Boutons et états</h2><div class="deux"><div style="display:grid;gap:28px;align-content:start">
+<div class="rang"><button class="btn plein" data-ar="أضف إلى السلة">Ajouter au panier</button><button class="btn" data-ar="تغيير الأصيص">Changer le pot</button><button class="btn" disabled data-ar="نفد">Épuisé</button></div>
+<div class="rang"><span class="pastille olive" data-ar="متوفرة">Disponible</span><span class="pastille terre" data-ar="آخر قطعة">Dernière pièce</span><span class="pastille bougain" data-ar="المفضّلة">Coup de cœur</span><span class="pastille rouge" data-ar="سامة">Toxique</span></div>
+<div><p class="doux" style="margin-bottom:8px" data-ar="جارٍ التحميل…">Chargement…</p><div class="charge"></div></div></div>
+<div class="vide"><div class="m-carreaux"></div><p data-ar="لا يوجد منتج يطابق هذا الاختيار.">Aucun produit ne correspond à ces filtres.</p><button class="btn" data-ar="عرض الكل">Tout voir</button></div></div></section>
+
+<section class="large" style="padding-bottom:var(--e-section)" dir="ltr" lang="fr"><h2>Coûts et admin</h2><div class="defile"><table><thead><tr><th>Plante</th><th>Pot</th><th class="n">Coût</th><th class="n">Prix</th><th class="n">Marge</th><th>Stock</th></tr></thead><tbody><tr><td>Sansevieria</td><td>pot blanc</td><td class="n">21,50</td><td class="n">48,00</td><td class="n">26,50</td><td><span class="pastille olive">Disponible</span></td></tr><tr><td>Kalanchoe</td><td>Petite coupe terre cuite Ø18</td><td class="n">9,80</td><td class="n">22,00</td><td class="n">12,20</td><td><span class="pastille terre">Dernière pièce</span></td></tr><tr><td>Cordyline 'Red Edge'</td><td>Pot ventru martelé</td><td class="n">24,00</td><td class="n">55,00</td><td class="n">31,00</td><td><span class="pastille rouge">Épuisé</span></td></tr></tbody></table></div><p class="doux petit" style="margin-top:10px">Coûts inventés pour l’exemple.</p></section>
+
+<section class="bande partie" dir="ltr" lang="fr"><div class="large"><h2>Couleurs</h2><div class="couleurs">
+<div style="background:#175796"><b>Bleu Sidi Bou Saïd</b>#175796, boutons et liens</div><div style="background:#0f2f52"><b>Bleu nuit</b>#0f2f52, titres</div><div class="clair" style="background:#fcfdfb"><b>Blanc chaux</b>#fcfdfb, fond</div><div class="clair" style="background:#f0e5d0"><b>Sable</b>#f0e5d0, bandes</div>
+<div style="background:#a3461f"><b>Terre cuite</b>#a3461f, dernière pièce</div><div style="background:#5c6a2c"><b>Vert olive</b>#5c6a2c, disponible</div><div style="background:#b02469"><b>Rose bougainvillier</b>#b02469, favoris et saison</div><div class="clair" style="background:#e2a634"><b>Jaune émail</b>#e2a634, motifs seulement</div></div></div></section>
+
+<section class="partie large" dir="ltr" lang="fr"><h2>Motifs</h2><div class="motifs">
+<figure><div class="m-tresse"></div><figcaption><b>Tresse de mosaïque.</b> Sous l’en-tête d’accueil et avant le pied de page.</figcaption></figure>
+<figure><div class="m-tesselles"></div><figcaption><b>Ligne de tesselles.</b> Sous la navigation, entre deux parties.</figcaption></figure>
+<figure><div class="m-carreaux"></div><figcaption><b>Carreau de Nabeul.</b> Petites surfaces, coin des « coups de cœur ».</figcaption></figure>
+<figure><div class="m-moucharabieh"></div><figcaption><b>Moucharabieh.</b> Fond à peine visible.</figcaption></figure></div></section>
+
+<section class="large" style="padding-bottom:var(--e-section)"><h2 dir="ltr" lang="fr">Typographie</h2><div class="deux"><div><p style="font:600 clamp(2.500rem,7vw,4.500rem)/1.1 var(--police-titre);color:var(--titre)">El Messiri</p><p style="font:600 clamp(2.500rem,7vw,4.500rem)/1.4 var(--police-titre);color:var(--titre)" lang="ar" dir="rtl">نباتات قرطاج</p></div><div style="display:grid;gap:14px;align-content:center"><p lang="fr" dir="ltr">Le texte utilise la police de l’appareil (Segoe UI, Roboto, San Francisco) : rien à télécharger, et l’arabe est toujours bien dessiné.</p><p lang="ar" dir="rtl">كل نبتة تصلك في أصيصها الفخاري مع تربة جيدة وحصى أو حجارة بحر.</p></div></div></section>
+
+<div class="m-tresse"></div>
+<footer><div class="large"><a class="marque" href="#"><img src="../client/public/images/logo.png" alt="">FIORA</a><a href="#" data-ar="المتجر">Boutique</a><a href="#" data-ar="هدايا">Cadeaux</a><a href="#">Instagram</a><a href="#">Facebook</a></div></footer>
+<script>
+const H=document.documentElement,T=document.getElementById('theme'),G=document.getElementById('langue'),q=new URLSearchParams(location.search);
+const sombre=o=>{H.dataset.theme=o?'dark':'light';T.setAttribute('aria-pressed',o);T.textContent=o?'Mode clair':'Mode sombre'};
+const arabe=o=>{H.lang=o?'ar':'fr';H.dir=o?'rtl':'ltr';G.textContent=o?'Français':'العربية';document.querySelectorAll('[data-ar]').forEach(e=>{e.dataset.fr??=e.textContent;e.textContent=o?e.dataset.ar:e.dataset.fr})};
+T.onclick=()=>sombre(H.dataset.theme!=='dark');G.onclick=()=>arabe(H.lang!=='ar');sombre(q.has('sombre'));arabe(q.has('ar'));
+document.addEventListener('click',e=>{if(e.target.closest('a[href="#"]'))e.preventDefault();const f=e.target.closest('.filtre');if(f)document.querySelectorAll('.filtre').forEach(x=>x.setAttribute('aria-pressed',x===f))});
+</script>
+</body></html>
