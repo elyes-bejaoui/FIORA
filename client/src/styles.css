@@ -2162,3 +2162,70 @@ main img { transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow
   @keyframes fiora-fondu { from { opacity: 0; } }
   @keyframes fiora-monte { from { opacity: 0; translate: 0 28px; } }
 }
+
+/* =====================================================================
+   Fiche d'entretien : une planche botanique
+   ===================================================================== */
+.care { max-width: 1080px; }
+.care-head { position: relative; display: grid; gap: 28px 56px; align-items: center; margin: 8px 0 40px; }
+@media (min-width: 760px) { .care-head { grid-template-columns: minmax(260px, 400px) 1fr; } }
+.care-head > div:last-child { min-width: 0; }
+.care-head::after { content: ''; position: absolute; top: -6px; inset-inline-end: 0; width: clamp(120px, 16vw, 190px); aspect-ratio: 160 / 64; background: var(--m-rameau) center / contain no-repeat; pointer-events: none; opacity: 0.9; }
+[dir='rtl'] .care-head::after { transform: scaleX(-1); }
+/* la photo sous un arc, dans un encadrement de pierre claire */
+.care-visual.care-arch { width: calc(100% - 20px); height: auto; aspect-ratio: 4 / 5; margin: 10px; justify-self: center; max-width: 380px; border-radius: 50% 50% var(--r-carte) var(--r-carte) / 34% 34% var(--r-carte) var(--r-carte); background: var(--vert-voile); box-shadow: 0 0 0 10px var(--bande), var(--ombre-flottante); font-size: 6rem; }
+html[data-theme='dark'] .care-visual.care-arch { background: var(--vert-voile); }
+.care-head h1 { font-size: clamp(2.4rem, 5.5vw, 3.8rem); line-height: 1.05; margin: 0 0 8px; padding-inline-end: clamp(0px, 12vw, 150px); }
+.care-names { display: grid; gap: 2px; margin: 0 0 16px; }
+.care-other { font-family: var(--police-titre); font-size: clamp(1.4rem, 3vw, 1.9rem); color: var(--vert); font-weight: 600; line-height: 1.3; }
+.care-names em { color: var(--encre-douce); font-size: 1.1rem; }
+.care-head > div > p:not(.care-names) { font-size: 1.08rem; max-width: 54ch; }
+.care-head .badges { margin: 14px 0 20px; gap: 8px; }
+.care-head .badge { font-size: 0.85rem; padding: 4px 10px; display: inline-flex; align-items: center; gap: 6px; }
+.care-head .m-mesure i { width: 10px; height: 10px; background: currentColor; opacity: 0.25; }
+.care-head .m-mesure i.on { opacity: 1; }
+.care-actions .btn { min-height: 40px; }
+
+/* cartes de conseils : une icône, un titre, une phrase */
+.care-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-bottom: 14px; }
+.care-card, html[data-theme='dark'] .care-card { background: var(--surface); border: 1px solid var(--trait); box-shadow: none; border-radius: var(--r-carte); padding: 18px 18px 20px; transition: border-color 0.25s, translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.care-card:hover { border-color: var(--vert-tendre); }
+@media (prefers-reduced-motion: no-preference) { .care-grid .care-card:hover { translate: 0 -3px; } }
+.care-card h3 { display: flex; align-items: center; gap: 12px; font-size: 1.2rem; margin: 0 0 10px; color: var(--titre); }
+.care-card p, .care-card li { line-height: 1.6; }
+.care-ic { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: var(--r-carreau); background: var(--vert-voile); color: var(--vert); }
+.care-card.wide { margin-bottom: 14px; }
+.care-card ul { padding-inline-start: 20px; }
+
+/* mois : une rangée de tesselles */
+.care-season .months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.care-season .month, html[data-theme='dark'] .care-season .month { background: none; border: 0; padding: 0; border-radius: 0; text-align: center; font-size: 0.72rem; color: var(--encre-douce); overflow: hidden; white-space: nowrap; text-overflow: clip; }
+.care-season .month::before { content: ''; display: block; height: 28px; margin-bottom: 6px; border-radius: 2px; background: var(--trait); }
+.care-season .month.on, html[data-theme='dark'] .care-season .month.on { background: none; color: var(--encre); font-weight: 700; }
+.care-season .month.on::before { background: var(--bougain); }
+.care-season .month.now::before { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--titre); }
+.care-season .care-ic { background: var(--bougain-voile); color: var(--bougain); }
+
+/* toxicité, problèmes, conseil de Tunis */
+.care-card.tox-danger, .care-card.tox-warn { border-inline-start: 5px solid var(--rouge); background: var(--rouge-voile); border-color: transparent; border-inline-start-color: var(--rouge); }
+.care-card.tox-warn { background: var(--terre-voile); border-inline-start-color: var(--terre); }
+.care-card.tox-danger .care-ic { background: var(--surface); color: var(--rouge); }
+.care-card.tox-warn .care-ic { background: var(--surface); color: var(--terre); }
+.care-problems { border-inline-start: 5px solid var(--terre); }
+.care-problems .care-ic { background: var(--terre-voile); color: var(--terre); }
+.care-card.tunis, html[data-theme='dark'] .care-card.tunis { background: var(--vert-voile); border-color: transparent; position: relative; isolation: isolate; overflow: hidden; }
+.care-card.tunis::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--vert); opacity: 0.08; -webkit-mask: var(--m-feuillage) 0 0 / 128px 128px; mask: var(--m-feuillage) 0 0 / 128px 128px; }
+.care-card.tunis h3 { color: var(--titre); }
+.care-card.tunis .care-ic { background: var(--surface); }
+
+/* dictionnaire : le nom arabe en vert */
+.dict-card .arabic { color: var(--vert); font-family: var(--police-titre); font-size: 1.05rem; }
+@media print { .care-head::after, .care-card.tunis::before { display: none; } .care-visual.care-arch { box-shadow: none; } }
+.care-other { justify-self: start; }
+@media (max-width: 759px) { .care-head::after { display: none; } .care-head h1 { padding-inline-end: 0; } }
+@media (max-width: 560px) { .care-season .months { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 10px; } .care-season .month { font-size: 0.8rem; } }
+.care-names em { justify-self: start; }
+@media (max-width: 759px) { .care-visual.care-arch { max-width: 300px; } }
+html[data-theme='dark'] .care-card.tox-danger { background: var(--rouge-voile); border-color: transparent; border-inline-start: 5px solid var(--rouge); }
+html[data-theme='dark'] .care-card.tox-warn { background: var(--terre-voile); border-color: transparent; border-inline-start: 5px solid var(--terre); }
+html[data-theme='dark'] .care-card.care-problems { border-inline-start: 5px solid var(--terre); }
