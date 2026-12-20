@@ -7,9 +7,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Sur Vercel, seul /tmp est inscriptible (et il est vidé souvent) : la vraie base est sur Turso.
 export const IS_VERCEL = !!process.env.VERCEL;
-export const REMOTE_DB_URL = process.env.TURSO_DATABASE_URL || '';
-export const DATA_DIR = IS_VERCEL ? '/tmp/fiora-data' : path.resolve(__dirname, '../data');
-export const UPLOAD_DIR = IS_VERCEL ? '/tmp/fiora-uploads' : path.resolve(__dirname, '../uploads');
+// FIORA_DATA_DIR : base et photos dans un dossier à part (tests), sans jamais toucher à la vraie base ni à Turso.
+export const TEST_DIR = process.env.FIORA_DATA_DIR || '';
+if (TEST_DIR && IS_VERCEL) throw new Error('FIORA_DATA_DIR est réservé aux tests : à retirer des variables Vercel');
+export const REMOTE_DB_URL = TEST_DIR ? '' : process.env.TURSO_DATABASE_URL || '';
+export const DATA_DIR = TEST_DIR || (IS_VERCEL ? '/tmp/fiora-data' : path.resolve(__dirname, '../data'));
+export const UPLOAD_DIR = TEST_DIR ? path.join(TEST_DIR, 'uploads') : IS_VERCEL ? '/tmp/fiora-uploads' : path.resolve(__dirname, '../uploads');
 export const DB_PATH = path.join(DATA_DIR, 'fiora.db');
 export const SCHEMA_PATH = path.join(__dirname, 'schema.sql');
 

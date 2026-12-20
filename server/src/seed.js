@@ -49,6 +49,7 @@ export function seedIfEmpty(db) {
       row.has_drainage = p.has_drainage ?? 1;
       row.category = potCategories[p.name] ?? 'naturel';
       row.in_shop = p.in_shop ?? 1;
+      row.shape = p.shape ?? 'cone';
       potIds[p.name] = insertPot.run(row).lastInsertRowid;
     }
     for (const [plant, pot, price, label, featured] of data.compositions) {

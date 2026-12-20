@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { createApp } from './app.js';
 import { refreshPhotos } from './photos.js';
+import { TEST_DIR } from './db.js';
 
 const PORT = Number(process.env.PORT) || 4000;
 const { app, db } = createApp();
@@ -25,7 +26,7 @@ function photoPass() {
       if (photoTries < 6) setTimeout(photoPass, 10 * 60 * 1000).unref();
     });
 }
-photoPass();
+if (!TEST_DIR) photoPass();
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🌿 API FIORA sur http://localhost:${PORT}`);

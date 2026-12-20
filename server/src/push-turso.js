@@ -8,7 +8,12 @@
 import 'dotenv/config';
 import Database from 'libsql';
 import fs from 'node:fs';
-import { DB_PATH } from './db.js';
+import { DB_PATH, TEST_DIR } from './db.js';
+
+if (TEST_DIR) {
+  console.error('⛔ Refusé : FIORA_DATA_DIR est défini, une base de test ne doit pas partir en ligne.');
+  process.exit(1);
+}
 
 const url = process.env.TURSO_DATABASE_URL;
 const authToken = process.env.TURSO_AUTH_TOKEN;
