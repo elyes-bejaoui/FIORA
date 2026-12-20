@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { CompositionImage, PlantThumb } from '../components/PotPreview.jsx';
 import Reviews from '../components/Reviews.jsx';
+import { SocialIcon } from '../components/icons.jsx';
 import { PackCollage } from './ShareView.jsx';
 import { money, inSeason, MONTHS } from '../utils.js';
 
@@ -221,16 +222,16 @@ export default function Home() {
         <h2>{t("Une question, une idée de cadeau ?")}</h2>
         <p>{t("Écris-moi, je te réponds et je t’aide à choisir la plante qui te correspond.")}</p>
         <div className="row-btns center-row">
-          {wa && <a className="btn primary big" href={wa} target="_blank" rel="noreferrer">{t('Écrire sur WhatsApp')}</a>}
-          <a className="btn big" href={facebook} target="_blank" rel="noreferrer">Facebook</a>
-          <a className="btn big" href={instagram} target="_blank" rel="noreferrer">Instagram</a>
+          {wa && <a className="btn primary big social-btn" href={wa} target="_blank" rel="noreferrer"><SocialIcon name="whatsapp" />{t('Écrire sur WhatsApp')}</a>}
+          <a className="btn big social-btn" href={facebook} target="_blank" rel="noreferrer"><SocialIcon name="facebook" />Facebook</a>
+          <a className="btn big social-btn" href={instagram} target="_blank" rel="noreferrer"><SocialIcon name="instagram" />Instagram</a>
         </div>
       </section>
 
       <div className="frise" aria-hidden="true" />
       <footer className="home-footer muted small">
         <span>© {new Date().getFullYear()} FIORA, Green Carthage by Elyes. Carthage, Tunisie.</span>
-        <a href={facebook} target="_blank" rel="noreferrer">Facebook</a> <a href={instagram} target="_blank" rel="noreferrer">Instagram</a> <Link to="/entreprises">{t('Entreprises')}</Link> <Link to="/cadeaux">{t('Cadeaux')}</Link>
+        <a className="social-link" href={facebook} target="_blank" rel="noreferrer"><SocialIcon name="facebook" size={18} />Facebook</a> <a className="social-link" href={instagram} target="_blank" rel="noreferrer"><SocialIcon name="instagram" size={18} />Instagram</a> <Link to="/entreprises">{t('Entreprises')}</Link> <Link to="/cadeaux">{t('Cadeaux')}</Link>
       </footer>
     </div>
   );

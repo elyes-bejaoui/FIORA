@@ -2291,3 +2291,13 @@ html[data-theme='dark'] .care-card.care-problems { border-inline-start: 5px soli
 .auth-tabs, html[data-theme='dark'] .auth-tabs { background: var(--vert-voile); border-radius: var(--r-champ); }
 .auth-tabs button { border-radius: var(--r-carreau); color: var(--encre-douce); transition: background-color 0.2s, color 0.2s; }
 .auth-tabs button.active { background: var(--surface); color: var(--vert); box-shadow: 0 1px 3px rgba(15, 47, 82, 0.12); }
+
+/* Réseaux sociaux : icône devant le nom */
+.social-btn { gap: 10px; }
+.social-btn .social-ic.facebook { color: #1877f2; }
+.social-btn .social-ic.instagram { color: #c8306f; }
+html[data-theme='dark'] .social-btn .social-ic.facebook { color: #5b9cf6; }
+html[data-theme='dark'] .social-btn .social-ic.instagram { color: #f27aac; }
+.social-btn:hover .social-ic { scale: 1.12; }
+.social-ic { transition: scale 0.25s; flex: none; }
+.social-link { display: inline-flex; align-items: center; gap: 6px; }
