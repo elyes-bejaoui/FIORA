@@ -46,7 +46,7 @@ npm run dev
 
 La base de données se remplit toute seule au premier lancement avec ton stock du 10/11/2026 (13 plantes, 5 pots, tes prix de vente fixés).
 
-**Premier compte = administrateur** : si `ADMIN_EMAILS` est vide dans `server/.env`, le tout premier compte créé devient administrateur (accès à Coûts et Admin). Crée donc ton compte en premier, ou mets ton email dans `ADMIN_EMAILS`.
+**Premier compte = administrateur** : si `ADMIN_EMAILS` est vide dans `server/.env`, le tout premier compte créé devient administrateur (accès à Coûts et Admin). Crée donc ton compte en premier, ou mets ton email dans `ADMIN_EMAILS`. Dès qu'un admin existe, un autre email de `ADMIN_EMAILS` devient admin en se connectant avec **Google** (email vérifié) ; avec un mot de passe, nomme-le depuis la page Admin.
 
 ## Connexion Google (à faire une fois)
 
@@ -138,6 +138,7 @@ Compile l'interface et lance le serveur sur **http://localhost:4000** (interface
 |---|---|
 | `npm run dev` | Lance le serveur (port 4000) et l'interface (port 5173) |
 | `npm start` | Version production sur le port 4000 |
+| `npm test` | Vérifie l'API sur une base temporaire (ta base n'est pas touchée) |
 | `npm run reset-db` | ⚠️ Efface la base et la recrée avec les données de départ |
 
 Pour **voir la base de données** dans VS Code : installe l'extension recommandée *SQLite Viewer*, puis clique sur `server/data/fiora.db`.

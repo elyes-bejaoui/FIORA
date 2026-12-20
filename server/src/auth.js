@@ -6,6 +6,8 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import { upload, saveUpload, UPLOAD_ERROR } from './uploads.js';
+import { publicOrder } from './orders.js';
+import { asyncRoute } from './util.js';
 
 const SESSION_DAYS = 30;
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
@@ -44,6 +46,14 @@ function roleFor(db, email, current = 'client') {
   return current;
 }
 
+/**
+ * Inscription / connexion par mot de passe : l'email n'est pas vérifié, donc il ne suffit pas à devenir admin.
+ * Exception : la première installation, tant qu'aucun admin n'existe.
+ */
+function passwordRole(db, email, current = 'client') {
+  return db.prepare("SELECT 1 FROM users WHERE role = 'admin'").get() ? current : roleFor(db, email, current);
+}
+
 function createSession(db, userId, req) {
   const token = crypto.randomBytes(32).toString('hex');
   db.prepare(
@@ -77,13 +87,13 @@ export const requireAdmin = (req, res, next) => {
   next();
 };
 
-// Anti-force brute très simple : 10 essais / 15 min par IP.
+// Anti-force brute très simple : 10 essais / 15 min par IP (compteurs séparés : connexion, inscription).
 const attempts = new Map();
-function tooMany(ip) {
+function tooMany(key) {
   const now = Date.now();
-  const list = (attempts.get(ip) || []).filter((t) => now - t < 15 * 60 * 1000);
+  const list = (attempts.get(key) || []).filter((t) => now - t < 15 * 60 * 1000);
   list.push(now);
-  attempts.set(ip, list);
+  attempts.set(key, list);
   return list.length > 10;
 }
 
@@ -100,13 +110,14 @@ export function authRoutes(db) {
     const { name, email, password, phone, city } = req.body ?? {};
     if (!name?.trim() || !EMAIL_RE.test(email || '')) return res.status(400).json({ error: 'Nom et email valides obligatoires' });
     if (!password || password.length < 8) return res.status(400).json({ error: 'Mot de passe : 8 caractères minimum' });
+    if (tooMany(`register:${req.ip}`)) return res.status(429).json({ error: 'Trop d’essais, réessaie dans 15 minutes' });
     const existing = db.prepare('SELECT * FROM users WHERE email = ?').get(email.trim());
     if (existing) {
       return res.status(409).json({
         error: existing.password_hash ? 'Un compte existe déjà avec cet email' : 'Ce compte existe déjà avec Google : connecte-toi avec Google (tu pourras ajouter un mot de passe dans ton profil)',
       });
     }
-    const role = roleFor(db, email.trim());
+    const role = passwordRole(db, email.trim());
     const id = db
       .prepare('INSERT INTO users (email, name, phone, city, password_hash, role) VALUES (?,?,?,?,?,?)')
       .run(email.trim(), name.trim().slice(0, 100), (phone || '').slice(0, 30), (city || '').slice(0, 100), hashPassword(password), role)
@@ -116,21 +127,21 @@ export function authRoutes(db) {
   });
 
   r.post('/login', (req, res) => {
-    if (tooMany(req.ip)) return res.status(429).json({ error: 'Trop d’essais, réessaie dans 15 minutes' });
+    if (tooMany(`login:${req.ip}`)) return res.status(429).json({ error: 'Trop d’essais, réessaie dans 15 minutes' });
     const { email, password } = req.body ?? {};
     const u = db.prepare('SELECT * FROM users WHERE email = ?').get((email || '').trim());
     if (!u || !verifyPassword(password || '', u.password_hash)) {
       return res.status(401).json({ error: u && !u.password_hash ? 'Ce compte utilise la connexion Google' : 'Email ou mot de passe incorrect' });
     }
     if (u.is_blocked) return res.status(403).json({ error: 'Compte bloqué' });
-    const role = roleFor(db, u.email, u.role);
+    const role = passwordRole(db, u.email, u.role);
     if (role !== u.role) db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, u.id);
     const token = createSession(db, u.id, req);
     res.json({ token, user: publicUser({ ...u, role }) });
   });
 
   /** Connexion Google : le navigateur envoie le jeton (credential) donné par le bouton Google. */
-  r.post('/google', async (req, res) => {
+  r.post('/google', asyncRoute(async (req, res) => {
     const clientId = process.env.GOOGLE_CLIENT_ID;
     if (!clientId) return res.status(503).json({ error: 'Connexion Google non configurée (GOOGLE_CLIENT_ID)' });
     const credential = req.body?.credential;
@@ -153,6 +164,11 @@ export function authRoutes(db) {
     if (u?.is_blocked) return res.status(403).json({ error: 'Compte bloqué' });
     if (u) {
       const role = roleFor(db, u.email, u.role);
+      if (role === 'admin' && u.role !== 'admin') {
+        // Le compte devient admin : son mot de passe a pu être choisi par quelqu'un d'autre avec cet email.
+        db.prepare('UPDATE users SET password_hash = NULL WHERE id = ?').run(u.id);
+        db.prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id);
+      }
       db.prepare('UPDATE users SET google_id = ?, avatar_url = COALESCE(avatar_url, ?), role = ? WHERE id = ?').run(info.sub, info.picture || null, role, u.id);
     } else {
       const role = roleFor(db, info.email);
@@ -163,7 +179,7 @@ export function authRoutes(db) {
     }
     const token = createSession(db, u.id, req);
     res.json({ token, user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)) });
-  });
+  }));
 
   r.post('/logout', (req, res) => {
     if (req.token) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha256(req.token));
@@ -186,13 +202,13 @@ export function authRoutes(db) {
   });
 
   /** Photo de profil */
-  r.post('/avatar', requireUser, upload.single('image'), async (req, res, next) => {
+  r.post('/avatar', requireUser, upload.single('image'), asyncRoute(async (req, res, next) => {
     if (!req.file) return res.status(400).json({ error: UPLOAD_ERROR });
     let url;
     try { url = await saveUpload(req.file); } catch (e) { return next(e); }
     db.prepare('UPDATE users SET avatar_url = ? WHERE id = ?').run(url, req.user.id);
     res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id)) });
-  });
+  }));
 
   r.delete('/avatar', requireUser, (req, res) => {
     db.prepare('UPDATE users SET avatar_url = NULL WHERE id = ?').run(req.user.id);
@@ -201,7 +217,7 @@ export function authRoutes(db) {
 
   r.get('/my-orders', requireUser, (req, res) => {
     const rows = db.prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC').all(req.user.id);
-    res.json(rows.map((o) => ({ ...o, items: JSON.parse(o.items) })));
+    res.json(rows.map(publicOrder));
   });
 
   return r;

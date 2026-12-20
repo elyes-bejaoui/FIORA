@@ -128,6 +128,18 @@ export function priceOrder(db, items, { gift_wrap = false } = {}) {
   return { lines, total: round2(total), cost_total: round2(cost) };
 }
 
+/** Lignes d'une commande sans le coût d'achat (confidentiel). */
+export const publicLines = (lines) => lines.map(({ cost, ...l }) => l);
+
+/** Commande telle que le client peut la voir : seuls ces champs sortent du serveur. */
+export function publicOrder(o) {
+  const { id, customer_name, phone, city, note, total, status, created_at, gift_wrap, gift_message, payment_method, payment_status, payment_ref, channel } = o;
+  return {
+    id, customer_name, phone, city, note, total, status, created_at, gift_wrap, gift_message, payment_method, payment_status, payment_ref, channel,
+    items: publicLines(JSON.parse(o.items)),
+  };
+}
+
 /** Plantes et pots consommés par une commande. */
 function consumption(order) {
   const plants = new Map();

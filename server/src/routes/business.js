@@ -3,6 +3,7 @@
 // 2) Offre entreprises : demandes de devis des bureaux, cafés, restaurants…
 // =====================================================================
 import { Router } from 'express';
+import { asyncRoute } from '../util.js';
 import { sendMail, mailConfigured } from '../mailer.js';
 
 export const B2B_TYPES = {
@@ -61,7 +62,7 @@ export function businessPublic(db) {
   });
 
   // Demande de devis entreprise
-  r.post('/business-requests', async (req, res) => {
+  r.post('/business-requests', asyncRoute(async (req, res) => {
     const b = req.body || {};
     const data = {
       company: clean(b.company, 120),
@@ -104,7 +105,7 @@ export function businessPublic(db) {
         .catch((e) => console.warn('Email entreprise non envoyé :', e.message));
     }
     res.status(201).json({ ok: true, id });
-  });
+  }));
 
   return r;
 }

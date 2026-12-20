@@ -1,6 +1,6 @@
 // Service worker FIORA : permet d'installer l'app sur le téléphone
 // et garde une copie de l'interface + du dictionnaire pour un usage hors ligne.
-const CACHE = 'fiora-v1';
+const CACHE = 'fiora-v2';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.webmanifest'])));
@@ -17,7 +17,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  if (url.pathname.startsWith('/api/admin')) return; // jamais de cache pour les données privées
+  // Parmi l'API, seules les données publiques sont gardées (jamais le compte, les commandes ou l'admin).
+  if (url.pathname.startsWith('/api/') && !/^\/api\/(catalog|dictionary|reviews|business-info)(\/|$)/.test(url.pathname)) return;
 
   // Réseau d'abord, cache en secours (hors ligne).
   e.respondWith(

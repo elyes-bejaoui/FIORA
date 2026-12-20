@@ -49,7 +49,12 @@ export function createApp(db = openDb()) {
   app.use(express.json({ limit: '1mb' }));
   app.use(loadUser(db));
 
-  app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));
+  // Uniquement des images : un ancien fichier d'un autre type n'est jamais servi.
+  app.use('/uploads', (req, res, next) => {
+    if (!/\.(jpe?g|png|webp|gif)$/i.test(req.path)) return res.status(404).end();
+    res.set('X-Content-Type-Options', 'nosniff');
+    next();
+  }, express.static(UPLOAD_DIR, { maxAge: '7d' }));
   app.use('/api/auth', authRoutes(db));
   app.use('/api/admin', adminRoutes(db));
   app.use('/api', publicRoutes(db));

@@ -33,7 +33,8 @@ git add -A && git commit -m "Déploiement Vercel + Turso" && git push
 1. https://vercel.com → Add New → Project → importe le dépôt `FIORA`.
 2. Framework : **Other** (les réglages sont dans `vercel.json`).
 3. **Environment Variables** : copie toutes les lignes de `server/.env` (sauf `PORT`),
-   plus `TURSO_DATABASE_URL` et `TURSO_AUTH_TOKEN`.
+   plus `TURSO_DATABASE_URL` et `TURSO_AUTH_TOKEN`. Coche **uniquement « Production »** pour toutes :
+   sinon, les versions d'essai de Vercel écriraient dans ta vraie base.
 4. Deploy.
 5. Projet → **Storage** → Create → **Blob** → connecte-le au projet (ajoute `BLOB_READ_WRITE_TOKEN`), puis **Redeploy**.
 
