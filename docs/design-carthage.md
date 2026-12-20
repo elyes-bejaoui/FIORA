@@ -14,6 +14,26 @@ Un mur blanc, une porte bleue, une bordure de mosaïque. Beaucoup de blanc, et d
 
 Les photos de plantes restent la chose la plus colorée de chaque page.
 
+## Verdure (ajoutée le 2026-12-20)
+
+Le jardin tunisien se mêle au bleu : le bleu reste celui des actions, le vert habille les bandes et les décors.
+
+| Nom | Clair | Sombre | Rôle |
+|---|---|---|---|
+| Vert figuier | `#2f6b45` | `#8fd0a3` | Chiffres des étapes, feuillage |
+| Vert olivier profond | `#173d2a` | `#0d2618` | Barre d'annonces, pied de page |
+| Voile vert | `#e6f0e8` | `#16301f` | Bande « Comment ça marche » |
+
+Motifs : `--m-rameau` (branche d'olivier posée sur la grande photo), `--m-brin` (petite pousse devant les titres de l'accueil), `--m-feuillage` (feuilles éparses à 6 ou 7 % d'opacité).
+
+## Animations
+
+- Chaque page arrive en douceur (0,6 s, glisse de 16 px).
+- Les photos apparaissent quand on descend (Chrome, Edge, Safari récents ; ailleurs elles sont simplement affichées).
+- La grande photo de l'accueil s'approche lentement ; la branche d'olivier bouge avec la brise.
+- Au survol, une photo se soulève ; les fenêtres montent depuis le bas.
+- Tout est coupé si l'appareil demande moins de mouvement.
+
 ## Couleurs
 
 | Nom | Clair | Sombre | Rôle |
