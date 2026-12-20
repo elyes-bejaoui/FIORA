@@ -152,7 +152,7 @@ export function CoupeVisual({ pack, data, height = 300 }) {
       <div className="coupe-plants">
         {plants.map((p, i) => <PlantThumb key={i} plant={p} size={size} />)}
       </div>
-      <div className="coupe-pot"><PotPreview pot={pack.pot} showPlant={false} height={Math.round(height * 0.5)} /></div>
+      <div className="coupe-pot"><PotPreview pot={pack.pot} showPlant={false} fit height={Math.round(height * 0.42)} /></div>
     </div>
   );
 }

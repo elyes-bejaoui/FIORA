@@ -8,9 +8,17 @@ import { PLACEMENTS, placementOf } from '../components/PlacementScene.jsx';
 import { OCCASIONS, setGiftIntent } from '../gifts.js';
 import { money, inSeason } from '../utils.js';
 import AskPlantButton from '../components/AskPlant.jsx';
+import Icon from '../components/icons.jsx';
+import OccasionArt, { occasionColors } from '../components/OccasionArt.jsx';
+import { PackCollage } from './ShareView.jsx';
 
 const SPINY = new Set(['Cactus', 'Agave', 'Euphorbia milii (blanche)']);
 const tr = (pair) => (isAr() ? pair[1] : pair[0]);
+
+/** Titre d'une étape : le numéro suit l'ordre réel du choix. */
+const Step = ({ n, children }) => (
+  <h2 className="gift-step"><span>{n}</span>{children}</h2>
+);
 
 /** Une idée cadeau : la plante, pourquoi, et le prix avec le pot conseillé. */
 function GiftCard({ pick, data, top, onOffer, occasion }) {
@@ -19,9 +27,9 @@ function GiftCard({ pick, data, top, onOffer, occasion }) {
   const toxic = plant.toxicity_level === 'toxique';
   return (
     <article className={`gift-card ${top ? 'top' : ''} ${available ? '' : 'unavailable'}`}>
-      {top && <span className="gift-ribbon">{t('⭐ Notre recommandation')}</span>}
+      {top && available && <span className="gift-ribbon">{t('⭐ Notre recommandation')}</span>}
       <div className="gift-visual">
-        {available ? <CompositionImage combo={combo} plant={plant} pot={pot} height={top ? 210 : 150} /> : <PlantPhoto plant={plant} className="gift-photo" />}
+        {available ? <CompositionImage combo={combo} plant={plant} pot={pot} height={top ? 400 : 190} /> : <PlantPhoto plant={plant} className="gift-photo" />}
       </div>
       <div className="gift-body">
         <h3>{pname(plant)}</h3>
@@ -43,7 +51,7 @@ function GiftCard({ pick, data, top, onOffer, occasion }) {
               <span className="muted small">{t('avec le pot « {pot} »', { pot: pot.name })}</span>
             </p>
             <div className="row-btns">
-              <button className="btn primary" onClick={() => onOffer(pick)}>{t('🎁 Offrir cette plante')}</button>
+              <button className={top ? 'btn primary big' : 'btn primary'} onClick={() => onOffer(pick)}>{t('🎁 Offrir cette plante')}</button>
               <Link className="btn ghost" to={`/composer?plant=${plant.id}&pot=${pot.id}`}>{t('Changer le pot')}</Link>
             </div>
           </>
@@ -118,80 +126,133 @@ export default function Gifts() {
     setTimeout(() => document.getElementById('gift-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
 
+  const top = picks[0];
+  const others = picks.slice(1);
+  const giftPrice = money(data.gift_price, data.currency).replace(' ', '\u00a0');
+
   return (
-    <div className="gifts">
-      <section className="hero gift-hero">
-        <h1>{t('🎁 Idées cadeaux')}</h1>
-        <p>{t('Choisis l’occasion : on te dit quelle plante offrir, et pourquoi elle a du sens. Emballage cadeau et petite carte inclus sur demande.')}</p>
+    <div className="gifts" style={occasion ? occasionColors(occasion.key) : undefined}>
+      <section className="gift-hero">
+        <div className="gift-hero-text">
+          <h1>{t('Offre une plante, pas un bouquet qui fane')}</h1>
+          <p>{t('Choisis l’occasion : on te dit quelle plante offrir, et pourquoi elle a du sens.')}</p>
+          <p className="gift-hero-note"><Icon name="gift" size={26} /> <span>{t('Emballage cadeau et petite carte écrite pour toi : +{prix}', { prix: giftPrice })}</span></p>
+        </div>
+        <div className="gift-hero-photo">
+          <img src="/images/cadeau.jpg" alt={t('Un jasmin dans un pot bleu et blanc de Nabeul')} />
+          <svg className="gift-bow" viewBox="0 0 120 90" aria-hidden="true">
+            <path d="M58 46 34 88l14-5 6 7 10-40zM62 46l24 42-14-5-6 7-10-40z" className="dark" />
+            <path d="M60 42C40 10 8 6 8 30s30 24 52 14ZM60 42C80 10 112 6 112 30S82 54 60 44Z" />
+            <path d="M54 40C42 24 22 20 20 30s18 14 34 12ZM66 40c12-16 32-20 34-10s-18 14-34 12Z" className="dark" />
+            <rect x="49" y="32" width="22" height="22" rx="6" />
+          </svg>
+          <p className="gift-tag">{t('Pour toi, avec tout mon cœur')}</p>
+        </div>
       </section>
 
-      <h2 className="section-title">{t('1. C’est pour quelle occasion ?')}</h2>
-      <div className="occasion-grid">
-        {OCCASIONS.map((o) => (
-          <button key={o.key} className={`occasion ${occasion?.key === o.key ? 'selected' : ''}`} onClick={() => chooseOccasion(o.key)}>
-            <span>{isAr() ? o.ar : t(o.label)}</span>
-          </button>
-        ))}
-      </div>
+      <section>
+        <Step n={1}>{t('C’est pour quelle occasion ?')}</Step>
+        <div className="occasion-grid">
+          {OCCASIONS.map((o) => {
+            const on = occasion?.key === o.key;
+            return (
+              <button key={o.key} className={on ? 'occasion selected' : 'occasion'} style={occasionColors(o.key)} aria-pressed={on} onClick={() => chooseOccasion(o.key)}>
+                <span className="occasion-art"><OccasionArt name={o.key} /></span>
+                <span className="occasion-name">{isAr() ? o.ar : t(o.label)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
-      {occasion && (
+      {occasion ? (
         <div id="gift-results">
-          <h2 className="section-title">{t('2. Pour qui ?')}</h2>
-          <div className="gift-filters">
-            <label className={`chip-toggle ${safeOn ? 'on' : ''}`}>
-              <input type="checkbox" checked={!!safeOn} disabled={occasion.safe} onChange={(e) => setSafe(e.target.checked)} />
-              {t('🐾 Enfants ou animaux à la maison')}
-            </label>
-            <label className={`chip-toggle ${easy ? 'on' : ''}`}>
-              <input type="checkbox" checked={easy} onChange={(e) => setEasy(e.target.checked)} />
-              {t('🌱 Pas la main verte')}
-            </label>
-            <label className={`chip-toggle ${indoor ? 'on' : ''}`}>
-              <input type="checkbox" checked={indoor} onChange={(e) => setIndoor(e.target.checked)} />
-              {t('🏢 Pas de balcon')}
-            </label>
-            <label className="chip-select">
-              {t('Budget')}
-              <select value={budget} onChange={(e) => setBudget(Number(e.target.value))}>
-                <option value={0}>{t('Tous les prix')}</option>
-                {[25, 35, 50, 80].map((b) => <option key={b} value={b}>{t('Jusqu’à {prix}', { prix: money(b, data.currency) })}</option>)}
-              </select>
-            </label>
-          </div>
-
-          <div className="gift-intro">
-            <div>
-              <h2>{isAr() ? occasion.ar : t(occasion.label)}</h2>
-              <p>{tr(occasion.intro)}</p>
-              {occasion.tip && <p className="gift-tip">{tr(occasion.tip)}</p>}
+          <section>
+            <Step n={2}>{t('La plante qu’on te conseille')}</Step>
+            <div className="gift-intro">
+              <OccasionArt name={occasion.key} size={72} />
+              <div>
+                <h3>{isAr() ? occasion.ar : t(occasion.label)}</h3>
+                <p>{tr(occasion.intro)}</p>
+                {occasion.tip && <p className="gift-tip">{tr(occasion.tip)}</p>}
+              </div>
             </div>
-          </div>
+            <div className="gift-filters">
+              <label className={`chip-toggle ${safeOn ? 'on' : ''}`}>
+                <input type="checkbox" checked={!!safeOn} disabled={occasion.safe} onChange={(e) => setSafe(e.target.checked)} />
+                {t('🐾 Enfants ou animaux à la maison')}
+              </label>
+              <label className={`chip-toggle ${easy ? 'on' : ''}`}>
+                <input type="checkbox" checked={easy} onChange={(e) => setEasy(e.target.checked)} />
+                {t('🌱 Pas la main verte')}
+              </label>
+              <label className={`chip-toggle ${indoor ? 'on' : ''}`}>
+                <input type="checkbox" checked={indoor} onChange={(e) => setIndoor(e.target.checked)} />
+                {t('🏢 Pas de balcon')}
+              </label>
+              <label className="chip-select">
+                {t('Budget')}
+                <select value={budget} onChange={(e) => setBudget(Number(e.target.value))}>
+                  <option value={0}>{t('Tous les prix')}</option>
+                  {[25, 35, 50, 80].map((b) => <option key={b} value={b}>{t('Jusqu’à {prix}', { prix: money(b, data.currency) })}</option>)}
+                </select>
+              </label>
+            </div>
+            {top ? (
+              <GiftCard pick={top} data={data} top onOffer={offer} occasion={occasion} />
+            ) : (
+              <p className="notice">{t('Aucune plante ne correspond à tous ces critères. Enlève un filtre ou écris-nous : on te conseille avec plaisir.')}</p>
+            )}
+          </section>
 
-          <section className="gift-messages">
-            <h3>{t('💌 Un message pour la carte')}</h3>
-            <p className="muted small">{t('Choisis-en un : il sera écrit sur la carte (tu peux le modifier dans le panier). Emballage cadeau : +{prix}.', { prix: money(data.gift_price, data.currency) })}</p>
-            <div className="msg-list">
-              {occasion.messages.map((m, i) => (
-                <button key={i} className={`msg ${i === msgIdx ? 'selected' : ''}`} onClick={() => setMsgIdx(i)}>
-                  {i === msgIdx ? '✓ ' : ''}« {tr(m)} »
-                </button>
-              ))}
+          <section>
+            <Step n={3}>{t('L’emballage et ton message')}</Step>
+            <div className="gift-wrap">
+              <div className="gift-messages">
+                <p>{t('Choisis-en un : il sera écrit sur la carte (tu peux le modifier dans le panier). Emballage cadeau : +{prix}.', { prix: giftPrice })}</p>
+                <div className="msg-list" role="radiogroup" aria-label={t('💌 Un message pour la carte')}>
+                  {occasion.messages.map((m, i) => (
+                    <button key={i} role="radio" aria-checked={i === msgIdx} className={i === msgIdx ? 'msg selected' : 'msg'} onClick={() => setMsgIdx(i)}>{tr(m)}</button>
+                  ))}
+                </div>
+                {top?.available && (
+                  <button className="btn primary big" onClick={() => offer(top)}>{t('Offrir {plante} avec cette carte', { plante: pname(top.plant) })}</button>
+                )}
+              </div>
+              <div className="gift-letter" aria-hidden="true"><p>{message}</p></div>
             </div>
           </section>
 
-          {picks.length === 0 ? (
-            <p className="notice">{t('Aucune plante ne correspond à tous ces critères. Enlève un filtre ou écris-nous : on te conseille avec plaisir.')}</p>
-          ) : (
+          {others.length > 0 && (
+            <section>
+              <h2>{t('D’autres idées pour cette occasion')}</h2>
+              <div className="gift-grid">
+                {others.map((p) => <GiftCard key={p.plant.id} pick={p} data={data} onOffer={offer} occasion={occasion} />)}
+              </div>
+            </section>
+          )}
+        </div>
+      ) : (
+        data.packs?.length > 0 && (
+          <section>
+            <h2>{t('Déjà prêts à offrir')}</h2>
             <div className="gift-grid">
-              {picks.map((p, i) => (
-                <GiftCard key={p.plant.id} pick={p} data={data} top={i === 0 && p.available} onOffer={offer} occasion={occasion} />
+              {data.packs.slice(0, 3).map((pk) => (
+                <Link key={pk.id} to={`/pack/${pk.id}`} className="gift-card gift-pack">
+                  <div className="gift-visual">
+                    {pk.image_url ? <img src={pk.image_url} alt="" className="compo-photo" style={{ height: 220 }} /> : <PackCollage pack={pk} data={data} height={220} />}
+                  </div>
+                  <div className="gift-body">
+                    <h3>{pk.name}</h3>
+                    <p className="muted small">{pk.items.map((it) => it.plant_name).join(', ')}</p>
+                    <p className="gift-price"><strong>{money(pk.price, data.currency)}</strong></p>
+                  </div>
+                </Link>
               ))}
             </div>
-          )}
-
-        </div>
+          </section>
+        )
       )}
-
     </div>
   );
 }

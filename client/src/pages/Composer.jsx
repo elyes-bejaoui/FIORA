@@ -76,12 +76,12 @@ function PotCatalog({ data, plantId, potId, onPick }) {
           const selected = g.variants.some((v) => v.id === potId);
           return (
             <div key={g.key} className={`cat-card pot ${selected ? 'selected' : ''} ${bad ? 'dim' : ''}`} onClick={() => onPick(shown.id)} role="button" tabIndex={0}>
-              {isAdvised && <span className="cat-flag">{t('Conseillé')}</span>}
               <div className="cat-visual">
                 {shown.image_url ? <img src={shown.image_url} alt="" /> : <PotPreview pot={shown} showPlant={false} height={62} fit />}
               </div>
               <div className="cat-info">
-                <strong>{g.name}</strong>
+                {isAdvised && <span className="cat-flag">{t('Conseillé')}</span>}
+                <strong title={g.name}>{g.name}</strong>
                 <span className="muted small">{SIZES[shown.size]}{bad ? `, ${t('déconseillé')}` : ''}</span>
                 {g.variants.length > 1 && (
                   <div className="swatches">
