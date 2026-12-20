@@ -17,7 +17,7 @@ function useTheme() {
     setDark(next);
     document.documentElement.dataset.theme = next ? 'dark' : 'light';
     try { localStorage.setItem('fiora-theme', next ? 'dark' : 'light'); } catch {}
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#10161f' : '#1f4b99');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#0b1826' : '#175796');
   };
   return [dark, toggle];
 }

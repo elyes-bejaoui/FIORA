@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { AuthProvider } from './auth.jsx';
 import { getLang, onLangChange, applyDir } from './i18n.js';
 import { useEffect, useState } from 'react';
+import './carthage.css';
 import './styles.css';
 
 /** Quand on change de langue, toute l'interface est redessinée. */
