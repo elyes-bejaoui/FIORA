@@ -6,6 +6,49 @@ import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import AuthCard from '../components/AuthCard.jsx';
 import { money, STATUS_LABELS } from '../utils.js';
+import { useFavorites } from '../components/Favorites.jsx';
+import { PlantPhoto } from '../components/PotPreview.jsx';
+
+// Suivi visuel d'une commande (mêmes étapes que la page de suivi)
+const STEPS = ['nouvelle', 'confirmée', 'en_preparation', 'prete', 'livrée'];
+function OrderSteps({ status }) {
+  const step = STEPS.indexOf(status);
+  if (step < 0) return null;
+  return (
+    <ol className="steps acc-steps">
+      {['Reçue', 'Confirmée', 'En préparation', 'Prête', 'Remise'].map((label, i) => (
+        <li key={label} className={(i <= step ? 'done' : '') + (i === step ? ' now' : '')} aria-current={i === step ? 'step' : undefined}>{t(label)}</li>
+      ))}
+    </ol>
+  );
+}
+
+// Plantes mises en favori (gardées dans le navigateur)
+function FavoritePlants() {
+  const fav = useFavorites();
+  const [plants, setPlants] = useState(null);
+  useEffect(() => {
+    if (fav.ids.length) api.dictionary().then(setPlants).catch(() => setPlants([]));
+  }, [fav.ids.length]);
+  const list = (plants || []).filter((p) => fav.has(p.id));
+  if (!fav.ids.length || !list.length) return null;
+  return (
+    <section className="acc-panel acc-favs">
+      <div className="acc-panel-head">
+        <h3>{t('Favoris')}</h3>
+        <Link to="/boutique?fav=1">{t('Tout voir')}</Link>
+      </div>
+      <div className="acc-fav-grid">
+        {list.slice(0, 6).map((p) => (
+          <Link key={p.id} to={`/dictionnaire/${p.id}`} className="acc-fav">
+            <PlantPhoto plant={p} />
+            <span>{pname(p)}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function Account() {
   const { user, ready } = useAuth();
@@ -58,8 +101,8 @@ function Profile() {
   };
 
   return (
-    <div>
-      <section className="hero row">
+    <div className="account">
+      <section className="hero row acc-hero">
         <div className="profile-head">
           <AvatarPicker />
           <div>
@@ -77,23 +120,9 @@ function Profile() {
         </div>
       )}
 
-      <div className="settings-grid">
-        <form className="preview-card form" onSubmit={save}>
-          <h3>{t("Mes informations")}</h3>
-          <label>{t('Nom')}<input value={form.name} onChange={set('name')} /></label>
-          <label>{t('Téléphone')}<input type="tel" value={form.phone} onChange={set('phone')} /></label>
-          <label>{t('Ville / quartier')}<input value={form.city} onChange={set('city')} placeholder={t('La Marsa, Carthage, Ariana…')} /></label>
-          <label>{t('Adresse')}<textarea rows={2} value={form.address} onChange={set('address')} /></label>
-          <h3>{user.has_password ? t('Changer de mot de passe') : t('Ajouter un mot de passe')}</h3>
-          {user.has_password && (
-            <label>{t('Mot de passe actuel')}<input type="password" value={pwd.current_password} onChange={(e) => setPwd({ ...pwd, current_password: e.target.value })} autoComplete="current-password" /></label>
-          )}
-          <label>{t('Nouveau mot de passe')}<input type="password" minLength={8} value={pwd.new_password} onChange={(e) => setPwd({ ...pwd, new_password: e.target.value })} autoComplete="new-password" /></label>
-          <button className="btn primary">{t("Enregistrer")}</button>
-          {msg && <p className="small">{msg}</p>}
-        </form>
-
-        <div className="preview-card">
+      <div className="settings-grid acc-grid">
+        <div className="acc-main">
+        <div className="preview-card acc-panel">
           <h3>{t("Mes commandes")}</h3>
           {!orders ? (
             <p className="muted">{t('Chargement…')}</p>
@@ -108,13 +137,31 @@ function Profile() {
                     <span className={`badge ${STATUS_CLS[o.status]}`}>{STATUS_LABELS[o.status]}</span>
                   </div>
                   <div className="muted small">{new Date(o.created_at + 'Z').toLocaleString('fr-FR')}</div>
+                  <OrderSteps status={o.status} />
                   <ul>{o.items.map((l, i) => <li key={i}>{l.qty} × {l.plant} + {l.pot}</li>)}</ul>
-                  <strong>{money(o.total)}</strong>
+                  <strong className="order-total">{money(o.total)}</strong>
                 </div>
               ))}
             </div>
           )}
         </div>
+        <FavoritePlants />
+        </div>
+        <form className="preview-card form acc-form" onSubmit={save}>
+          <h3>{t("Mes informations")}</h3>
+          <label>{t('Nom')}<input value={form.name} onChange={set('name')} /></label>
+          <label>{t('Téléphone')}<input type="tel" value={form.phone} onChange={set('phone')} /></label>
+          <label>{t('Ville / quartier')}<input value={form.city} onChange={set('city')} placeholder={t('La Marsa, Carthage, Ariana…')} /></label>
+          <label>{t('Adresse')}<textarea rows={2} value={form.address} onChange={set('address')} /></label>
+          <h3>{user.has_password ? t('Changer de mot de passe') : t('Ajouter un mot de passe')}</h3>
+          {user.has_password && (
+            <label>{t('Mot de passe actuel')}<input type="password" value={pwd.current_password} onChange={(e) => setPwd({ ...pwd, current_password: e.target.value })} autoComplete="current-password" /></label>
+          )}
+          <label>{t('Nouveau mot de passe')}<input type="password" minLength={8} value={pwd.new_password} onChange={(e) => setPwd({ ...pwd, new_password: e.target.value })} autoComplete="new-password" /></label>
+          <button className="btn primary">{t("Enregistrer")}</button>
+          {msg && <p className="small">{msg}</p>}
+        </form>
+
       </div>
     </div>
   );
