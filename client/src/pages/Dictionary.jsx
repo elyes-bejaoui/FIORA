@@ -39,35 +39,35 @@ export default function Dictionary() {
     const g = [
       {
         key: 'cat', title: t('Type de plante'),
-        items: Object.entries(CATEGORIES).map(([k, v]) => ({ k, icon: v.icon, label: v.label, test: (p) => p.category === k })),
+        items: Object.entries(CATEGORIES).map(([k, v]) => ({ k, label: v.label, test: (p) => p.category === k })),
       },
       {
         key: 'succ', title: t('Plantes grasses : famille'),
-        items: Object.entries(SUCC_TYPES).map(([k, v]) => ({ k, icon: v.icon, label: t(v.label), test: (p) => p.category === 'succulente' && p.succ_type === k })),
+        items: Object.entries(SUCC_TYPES).map(([k, v]) => ({ k, label: t(v.label), test: (p) => p.category === 'succulente' && p.succ_type === k })),
       },
       {
         key: 'cycle', title: t('Cycle de vie'),
         items: [
-          { k: 'vivace', icon: '🌿', label: t('Vivaces'), test: (p) => p.cycle !== 'annuelle' },
-          { k: 'annuelle', icon: '🌼', label: t('Annuelles (non vivaces)'), test: (p) => p.cycle === 'annuelle' },
+          { k: 'vivace', label: t('Vivaces'), test: (p) => p.cycle !== 'annuelle' },
+          { k: 'annuelle', label: t('Annuelles (non vivaces)'), test: (p) => p.cycle === 'annuelle' },
         ],
       },
     ];
     if (isAdmin && growth) {
       g.push({
         key: 'mult', title: t('Multiplication'), admin: true,
-        items: Object.entries(MULT_GROUPS).map(([k, v]) => ({ k, icon: v.icon, label: t(v.label), hint: t(v.hint), test: (p) => hasMult(growth, p, k) })),
+        items: Object.entries(MULT_GROUPS).map(([k, v]) => ({ k, label: t(v.label), hint: t(v.hint), test: (p) => hasMult(growth, p, k) })),
       });
     }
     const opts = [
-      { k: 'easy', icon: '👍', label: t('Faciles'), test: (p) => p.difficulty === 1 },
-      { k: 'season', icon: '🌸', label: t('De saison'), test: (p) => inSeason(p) },
-      { k: 'shop', icon: '🛒', label: t('Disponibles chez FIORA'), test: (p) => !!p.in_shop },
-      { k: 'pet', icon: '🐾', label: t('Sans danger pour animaux'), test: (p) => p.toxicity_level === 'aucune' },
+      { k: 'easy', label: t('Faciles'), test: (p) => p.difficulty === 1 },
+      { k: 'season', label: t('De saison'), test: (p) => inSeason(p) },
+      { k: 'shop', label: t('Disponibles chez FIORA'), test: (p) => !!p.in_shop },
+      { k: 'pet', label: t('Sans danger pour animaux'), test: (p) => p.toxicity_level === 'aucune' },
     ];
     if (isAdmin && growth) {
       opts.splice(2, 0, {
-        k: 'now', icon: '📅', label: t('À multiplier ce mois-ci'), admin: true,
+        k: 'now', label: t('À multiplier ce mois-ci'), admin: true,
         // tient compte du mode coché (graine / bouture / rejet)
         test: (p, s) => growth.methodsNow(p).some((m) => !s.mult.length || s.mult.some((k) => MULT_GROUPS[k].types.includes(m.type))),
       });
@@ -129,7 +129,6 @@ export default function Dictionary() {
                 return (
                   <label key={it.k} className={`filter-item${on ? ' on' : ''}${n === 0 && !on ? ' empty' : ''}${it.admin ? ' admin' : ''}`} title={it.hint || ''}>
                     <input type="checkbox" checked={on} onChange={() => toggle(g.key, it.k)} />
-                    <span className="fi-icon">{it.icon}</span>
                     <span className="fi-label">{it.label}</span>
                     <span className="fi-count">{n}</span>
                   </label>
@@ -151,7 +150,7 @@ export default function Dictionary() {
             <span className="muted small"><strong>{list.length}</strong> / {plants.length} {t('plantes')}</span>
             {active.map((it) => (
               <button key={it.g + it.k} className="chip active small-chip" onClick={() => toggle(it.g, it.k)}>
-                {it.icon} {it.label} ✕
+                {it.label} ✕
               </button>
             ))}
           </div>
@@ -165,7 +164,7 @@ export default function Dictionary() {
                   <em className="muted small">{p.latin_name}</em>
                   {p.arabic_name && <span className="arabic">{isAr() ? p.name : p.arabic_name}</span>}
                   <div className="badges">
-                    <span className="badge">{CATEGORIES[p.category]?.icon} {CATEGORIES[p.category]?.label}</span>
+                    <span className="badge">{CATEGORIES[p.category]?.label}</span>
                     <span className={`badge diff-${p.difficulty}`}>{DIFFICULTY[p.difficulty]}</span>
                     <span className={`badge ${TOXICITY[p.toxicity_level]?.cls}`}>{TOXICITY[p.toxicity_level]?.label}</span>
                     {p.cycle === 'annuelle'
@@ -201,7 +200,7 @@ function GrowthLine({ g, p, mults = [] }) {
   const vente = m.stages.find((s) => s[3] === 'vente');
   return (
     <span className={now.length ? 'growth-line now' : 'growth-line'}>
-      {g.METHODS[m.type].icon} {t(g.METHODS[m.type].label)}
+      {t(g.METHODS[m.type].label)}
       {vente && <> {isAr() ? '←' : '→'} {t('vente en')} {days(vente[0])} ({t('{n} cm', { n: String(vente[1]).replace('.', ',') })})</>}
       {now.length > 0 && <strong> · {t('ce mois-ci ✓')}</strong>}
     </span>
@@ -219,8 +218,8 @@ function days(d) {
 
 // Groupes de tri par mode de multiplication
 const MULT_GROUPS = {
-  graine: { icon: '🌰', label: 'Graine', types: ['graine', 'spores'], hint: 'Semis de graines (et spores pour les fougères)' },
-  bouture: { icon: '✂️', label: 'Bouture', types: ['bouture', 'feuille', 'marcottage'], hint: 'Bouture de tige, de feuille et marcottage' },
-  rejet: { icon: '🌱', label: 'Rejet / division', types: ['rejet', 'division'], hint: 'Rejets, bébés, keikis et division de touffe' },
+  graine: { label: 'Graine', types: ['graine', 'spores'], hint: 'Semis de graines (et spores pour les fougères)' },
+  bouture: { label: 'Bouture', types: ['bouture', 'feuille', 'marcottage'], hint: 'Bouture de tige, de feuille et marcottage' },
+  rejet: { label: 'Rejet / division', types: ['rejet', 'division'], hint: 'Rejets, bébés, keikis et division de touffe' },
 };
 const hasMult = (g, p, k) => (g.growthOf(p) || []).some((m) => MULT_GROUPS[k].types.includes(m.type));

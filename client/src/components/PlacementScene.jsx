@@ -5,35 +5,30 @@ import { isAr, t, pname } from '../i18n.js';
 /** Les 5 endroits possibles chez le client. */
 export const PLACEMENTS = {
   fenetre_soleil: {
-    icon: '☀️',
     label: 'À l’intérieur, contre une fenêtre ensoleillée',
     short: 'Contre une fenêtre ensoleillée',
     desc: 'Sur le rebord ou juste devant une fenêtre qui reçoit du soleil direct (sud ou ouest).',
     avoid: 'Les pièces sombres et le fond de la pièce : elle s’étiole sans soleil.',
   },
   fenetre_lumineuse: {
-    icon: '🪟',
     label: 'À l’intérieur, près d’une fenêtre lumineuse',
     short: 'Près d’une fenêtre lumineuse',
     desc: 'À 50 cm – 1 m d’une fenêtre très claire, sans soleil brûlant (un voilage suffit).',
     avoid: 'Le soleil direct de l’après-midi derrière la vitre, la clim et les courants d’air.',
   },
   piece_claire: {
-    icon: '🛋️',
     label: 'À l’intérieur, dans une pièce claire',
     short: 'Dans une pièce claire',
     desc: 'Dans une pièce lumineuse, même à 2 – 3 m de la fenêtre. Pas besoin de soleil direct.',
     avoid: 'Le soleil direct et les coins sans aucune lumière naturelle.',
   },
   exterieur_soleil: {
-    icon: '🌞',
     label: 'Dehors, en plein soleil',
     short: 'Dehors en plein soleil',
     desc: 'Balcon, terrasse ou jardin avec au moins 5 – 6 h de soleil par jour.',
     avoid: 'L’intérieur et les coins d’ombre : elle fleurit peu ou plus du tout.',
   },
   exterieur_mi_ombre: {
-    icon: '⛱️',
     label: 'Dehors, à la mi-ombre',
     short: 'Dehors à la mi-ombre',
     desc: 'Balcon ou terrasse avec le soleil du matin et de l’ombre l’après-midi.',
@@ -282,7 +277,6 @@ export default function PlacementScene({ plant, pot, compact = false }) {
         </div>
         <div className="placement-info">
           <div className="placement-main">
-            <span className="placement-icon">{P.icon}</span>
             <div>
               <strong>{t(P.label)}</strong>
               <p>{!isAr() && plant.placement_note ? plant.placement_note : t(P.desc)}</p>
@@ -290,7 +284,7 @@ export default function PlacementScene({ plant, pot, compact = false }) {
           </div>
           {place.alt && (
             <p className="small">
-              <span className="tag">{t('Possible aussi')}</span> {PLACEMENTS[place.alt].icon} {t(PLACEMENTS[place.alt].short)}
+              <span className="tag">{t('Possible aussi')}</span> {t(PLACEMENTS[place.alt].short)}
             </p>
           )}
           <h4>{t('📏 Sa taille à cet endroit')}</h4>
@@ -303,7 +297,7 @@ export default function PlacementScene({ plant, pot, compact = false }) {
             <li>{t('Une fois adulte : jusqu’à {h} cm de haut et {w} cm de large.', { h: pot ? sizes.adultH : sizes.adult, w: sizes.adultW })}</li>
             <li>{t('Espace à prévoir : environ {s} cm de large.', { s: space })}</li>
           </ul>
-          <p className="placement-avoid">🚫 <strong>{t('À éviter')} :</strong> {t(P.avoid)}</p>
+          <p className="placement-avoid"><strong>{t('À éviter')} :</strong> {t(P.avoid)}</p>
         </div>
       </div>
     </section>

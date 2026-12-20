@@ -615,4 +615,12 @@ export default {
   "Ajouter aux favoris": "أضف إلى المفضلة",
   "Retirer des favoris": "إزالة من المفضلة",
   "Administrateur": "المسؤول",
+  "Des plantes rempotées à la main, à Carthage": "نباتات نزرعها في أصصها يدويًا في قرطاج",
+  "Voir la boutique": "زيارة المتجر",
+  "Compositions à partir de {prix}": "تنسيقات ابتداءً من {prix}",
+  "Nos plantes en pot contre un mur blanc, à Carthage": "نباتاتنا في أصصها أمام جدار أبيض في قرطاج",
+  "Terre cuite naturelle, unie ou peinte à la main.": "فخار طبيعي أو بلون واحد أو مرسوم يدويًا.",
+  "Écrire sur WhatsApp": "راسلنا على واتساب",
+  "déconseillé": "غير منصوح به",
+  "Enfants et animaux": "الأطفال والحيوانات",
 };

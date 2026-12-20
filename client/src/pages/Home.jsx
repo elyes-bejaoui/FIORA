@@ -4,28 +4,25 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { CompositionImage, PlantThumb } from '../components/PotPreview.jsx';
 import Reviews from '../components/Reviews.jsx';
-import AuthCard from '../components/AuthCard.jsx';
-import { useAuth } from '../auth.jsx';
 import { PackCollage } from './ShareView.jsx';
 import { money, inSeason, MONTHS } from '../utils.js';
 
 const PROMISES = [
-  ['🪴', 'Rempotée et décorée', 'Chaque plante arrive dans son pot en terre cuite, avec terreau de qualité et cailloux ou pierres de mer.'],
-  ['💡', 'Le bon pot, conseillé', 'Choisis ta plante : on te propose le pot qui lui convient (taille, arrosage, style).'],
-  ['📖', 'La fiche d’entretien offerte', 'Lumière, arrosage été / hiver, conseils pour le climat de Tunis : tout est expliqué.'],
+  ['Rempotée et décorée', 'Chaque plante arrive dans son pot en terre cuite, avec terreau de qualité et cailloux ou pierres de mer.'],
+  ['Le bon pot, conseillé', 'Choisis ta plante : on te propose le pot qui lui convient (taille, arrosage, style).'],
+  ['La fiche d’entretien offerte', 'Lumière, arrosage été / hiver, conseils pour le climat de Tunis : tout est expliqué.'],
 ];
 
 const STEPS = [
-  ['1', 'Choisis ta plante', 'Plantes d’intérieur, fleuries, grasses… avec leur niveau d’entretien.'],
-  ['2', 'Choisis ton pot et sa couleur', ''],
-  ['3', 'On prépare ta composition', 'Rempotage, finition décorative, et on convient ensemble du jour de remise.'],
+  ['Choisis ta plante', 'Plantes d’intérieur, fleuries, grasses… avec leur niveau d’entretien.'],
+  ['Choisis ton pot et sa couleur', 'Terre cuite naturelle, unie ou peinte à la main.'],
+  ['On prépare ta composition', 'Rempotage, finition décorative, et on convient ensemble du jour de remise.'],
 ];
 
 export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61595878661464';
 export const INSTAGRAM_URL = 'https://www.instagram.com/fioraa_2026/';
 
 export default function Home() {
-  const { user, ready, isAdmin } = useAuth();
   const [data, setData] = useState(null);
   useEffect(() => {
     api.catalog().then(setData).catch(() => setData({ plants: [], pots: [], combos: [], packs: [] }));
@@ -33,8 +30,6 @@ export default function Home() {
 
   const plants = data?.plants ?? [];
   const pots = data?.pots ?? [];
-  // Coups de cœur : les compositions avec une vraie photo d'abord
-  const featured = (data?.combos ?? []).filter((c) => c.featured).sort((a, b) => !!b.image_url - !!a.image_url).slice(0, 6);
   // Vraies photos FIORA : compositions photographiées + plantes avec ta photo (pas les photos Wikipédia)
   const realPhotos = (() => {
     const seen = new Set();
@@ -55,7 +50,11 @@ export default function Home() {
     // Les plantes disponibles d'abord
     return out.sort((a, b) => (b.plant.stock_qty > 0) - (a.plant.stock_qty > 0));
   })();
+  // Une photo par plante ; la première est affichée en grand
+  const shownPhotos = realPhotos.filter((r, i) => realPhotos.findIndex((x) => x.plant.id === r.plant.id) === i).slice(0, 5);
   const month = new Date().getMonth() + 1;
+  // Coups de cœur : sans répéter les plantes déjà montrées en photo plus haut
+  const featured = (data?.combos ?? []).filter((c) => c.featured && !shownPhotos.some((r) => r.plant.id === c.plant_id)).sort((a, b) => !!b.image_url - !!a.image_url).slice(0, 4);
   const seasonal = plants.filter((p) => inSeason(p, month) && p.stock_qty > 0);
   const facebook = data?.facebook_url || FACEBOOK_URL;
   const instagram = data?.instagram_url || INSTAGRAM_URL;
@@ -65,49 +64,20 @@ export default function Home() {
 
   return (
     <div className="home">
-      {/* ------------------------------ Héros ------------------------------ */}
       <section className="home-hero">
         <div className="home-hero-text">
-          <img src="/images/logo.png" alt="FIORA — Plantes & décoration, Carthage" className="hero-logo" />
-          <h1>{t("De jolies plantes, de beaux pots et un peu de verdure.")}</h1>
-          <p>{t("Ta plante, ton pot, ta couleur : on rempote et on décore pour toi.")}</p>
-          <div className="row-btns">
-            <Link to="/composer" className="btn primary big">{t("🪴 Composer ma plante")}</Link>
-            <Link to="/cadeaux" className="btn big light">{t("🎁 Idées cadeaux")}</Link>
-            <a href={facebook} target="_blank" rel="noreferrer" className="btn big share-fb">{t("📘 FIORA sur Facebook")}</a>
-            <a href={instagram} target="_blank" rel="noreferrer" className="btn big insta">{t("📸 FIORA sur Instagram")}</a>
-          </div>
-          {Number.isFinite(minPrice) && <p className="hero-note">{t('Compositions à partir de {prix} · Carthage, Tunisie', { prix: money(minPrice, data.currency) })}</p>}
-        </div>
-
-        <div className="home-hero-auth">
-          {!ready ? null : user ? (
-            <div className="preview-card welcome-card">
-              <h2>{t('Bonjour {nom} 🌿', { nom: user.name.split(' ')[0] })}</h2>
-              <p className="muted">{t("Content de te revoir sur FIORA.")}</p>
-              <Link to="/composer" className="btn primary block">{t("🪴 Composer une plante")}</Link>
-              <Link to="/compte" className="btn block">{t("👤 Mon compte et mes commandes")}</Link>
-              {isAdmin && (
-                <div className="row-btns">
-                  <Link to="/couts" className="btn small-btn">📊 Coûts & ventes</Link>
-                  <Link to="/admin" className="btn small-btn">🛡️ Admin</Link>
-                </div>
-              )}
+          <h1>{t('Des plantes rempotées à la main, à Carthage')}</h1>
+          <div>
+            <p>{t("Ta plante, ton pot, ta couleur : on rempote et on décore pour toi.")}</p>
+            <div className="row-btns">
+              <Link to="/composer" className="btn primary big">{t("🪴 Composer ma plante")}</Link>
+              <Link to="/boutique" className="btn big">{t('Voir la boutique')}</Link>
             </div>
-          ) : (
-            <AuthCard />
-          )}
-        </div>
-      </section>
-
-      {/* ---------------------------- Promesses ---------------------------- */}
-      <section className="promises">
-        {PROMISES.map(([icon, title, text]) => (
-          <div key={title} className="promise">
-            <span className="promise-icon">{icon}</span>
-            <strong>{t(title)}</strong>
+            {Number.isFinite(minPrice) && <p className="hero-note">{t('Compositions à partir de {prix}', { prix: money(minPrice, data.currency) })}</p>}
           </div>
-        ))}
+        </div>
+        <img className="home-hero-photo" src="/images/cover.jpg" alt={t('Nos plantes en pot contre un mur blanc, à Carthage')} />
+        <div className="frise" aria-hidden="true" />
       </section>
 
       {/* ------------------------ Vraies photos FIORA ------------------------ */}
@@ -115,25 +85,31 @@ export default function Home() {
         <section>
           <div className="section-head">
             <h2 className="section-title">{t("📸 Nos vraies plantes, préparées par FIORA")}</h2>
-            <Link to="/composer" className="link">{t("Composer la mienne →")}</Link>
+            <Link to="/boutique" className="link">{t("Tout voir →")}</Link>
           </div>
-          <div className="hscroll real-photos">
-            {realPhotos.map((r) => (
+          <div className="real-photos">
+            {shownPhotos.map((r) => (
               <Link key={r.key} to={r.to} className="real-photo-card">
                 <img src={r.url} alt={pname(r.plant)} loading="lazy" />
-                <span className={`real-photo-badge ${r.plant.stock_qty > 0 ? 'ok' : ''}`}>
-                  {r.plant.stock_qty > 0 ? t("Disponible") : t("Sur commande")}
-                </span>
-                <div className="real-photo-info">
+                <span className="real-photo-info">
                   <strong>{pname(r.plant)}</strong>
-                  {r.sub && <span className="small">{r.sub}</span>}
-                  {r.price != null && <span className="price">{money(r.price, data.currency)}</span>}
-                </div>
+                  {r.plant.stock_qty > 0 ? r.price != null && <span>{money(r.price, data.currency)}</span> : <span className="muted">{t("Sur commande")}</span>}
+                </span>
               </Link>
             ))}
           </div>
         </section>
       )}
+
+      {/* Ce qui est compris */}
+      <section className="promises">
+        {PROMISES.map(([title, text]) => (
+          <div key={title}>
+            <h3>{t(title)}</h3>
+            <p>{t(text)}</p>
+          </div>
+        ))}
+      </section>
 
       {/* --------------------------- Coups de cœur --------------------------- */}
       {featured.length > 0 && (
@@ -163,23 +139,23 @@ export default function Home() {
       )}
 
       {/* ------------------------- Comment ça marche ------------------------- */}
-      <section className="how">
+      <section className="how plain-how">
         <h2 className="section-title">{t("Comment ça marche ?")}</h2>
-        <div className="how-grid">
-          {STEPS.map(([n, title, text]) => (
-            <div key={n} className="how-step">
-              <span className="step">{n}</span>
+        <ol className="how-list">
+          {STEPS.map(([title, text]) => (
+            <li key={title}>
               <strong>{t(title)}</strong>
-            </div>
+              <p>{t(text)}</p>
+            </li>
           ))}
-        </div>
+        </ol>
         <Link to="/composer" className="btn primary">{t("Commencer →")}</Link>
       </section>
 
       {/* ----------------------------- De saison ----------------------------- */}
       {seasonal.length > 0 && (
         <section>
-          <h2 className="section-title">{t('🌸 De saison en {mois}', { mois: MONTHS[month - 1].replace('.', '').toLowerCase() })}</h2>
+          <h2 className="section-title">{t('🌸 De saison en {mois}', { mois: isAr() ? MONTHS[month - 1] : new Date().toLocaleDateString('fr', { month: 'long' }) })}</h2>
           <div className="hscroll">
             {seasonal.map((p) => (
               <Link key={p.id} to={`/composer?plant=${p.id}`} className="season-card plain">
@@ -203,7 +179,7 @@ export default function Home() {
                   {pk.image_url ? <img src={pk.image_url} alt="" className="compo-photo" style={{ height: 180 }} /> : <PackCollage pack={pk} data={data} height={180} />}
                 </div>
                 <strong>{pk.name}</strong>
-                <span className="muted small">{pk.items.map((i) => i.plant_name).join(' · ')}</span>
+                <span className="muted small">{pk.items.map((i) => i.plant_name).join(', ')}</span>
                 <div className="home-card-foot">
                   <span className="price">{money(pk.price, data.currency)}</span>
                   {pk.separate_price > pk.price && <s className="muted small">{money(pk.separate_price, data.currency)}</s>}
@@ -218,11 +194,10 @@ export default function Home() {
       {/* ------------------------------ Histoire ------------------------------ */}
       <section className="story">
         <div>
-          <h2>Green Carthage💚</h2>
+          <h2>Green Carthage</h2>
           <p>{t("Des plantes prêtes à poser, rempotées et décorées à la main à Carthage. 🌿")}</p>
         </div>
         <Link to="/dictionnaire" className="story-card plain">
-          <span>📖</span>
           <strong>{t("Le dictionnaire des plantes")}</strong>
           <p>{t(plants.length ? 'Plus de 50 plantes et fleurs' : 'Toutes nos plantes')} {t(': arrosage, lumière, toxicité, conseils pour Tunis.')}</p>
           <span className="link">{t("Ouvrir le dictionnaire →")}</span>
@@ -232,7 +207,6 @@ export default function Home() {
       {/* --------------------------- Entreprises --------------------------- */}
       <section className="biz-teaser">
         <div>
-          <span className="biz-kicker">{t('FIORA Pro')}</span>
           <h2>{t('Un bureau, un café, un restaurant ?')}</h2>
           <p>{t('On installe des plantes adaptées à ton espace et on revient les entretenir chaque mois. Visite et devis gratuits.')}</p>
         </div>
@@ -247,16 +221,16 @@ export default function Home() {
         <h2>{t("Une question, une idée de cadeau ?")}</h2>
         <p>{t("Écris-moi, je te réponds et je t’aide à choisir la plante qui te correspond.")}</p>
         <div className="row-btns center-row">
-          {wa && <a className="btn whatsapp big" href={wa} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
-          <a className="btn share-fb big" href={facebook} target="_blank" rel="noreferrer">{t("📘 Notre page Facebook")}</a>
-          <a className="btn insta big" href={instagram} target="_blank" rel="noreferrer">📸 Instagram</a>
-          <Link to="/composer" className="btn primary big">{t("🪴 Composer ma plante")}</Link>
+          {wa && <a className="btn primary big" href={wa} target="_blank" rel="noreferrer">{t('Écrire sur WhatsApp')}</a>}
+          <a className="btn big" href={facebook} target="_blank" rel="noreferrer">Facebook</a>
+          <a className="btn big" href={instagram} target="_blank" rel="noreferrer">Instagram</a>
         </div>
       </section>
 
+      <div className="frise" aria-hidden="true" />
       <footer className="home-footer muted small">
-        © {new Date().getFullYear()} FIORA — Green Carthage by Elyes · Carthage, Tunisie ·{' '}
-        <a href={facebook} target="_blank" rel="noreferrer">Facebook</a> · <a href={instagram} target="_blank" rel="noreferrer">Instagram</a> · <Link to="/entreprises">{t('Entreprises')}</Link> · <Link to="/cadeaux">{t('Cadeaux')}</Link>
+        <span>© {new Date().getFullYear()} FIORA, Green Carthage by Elyes. Carthage, Tunisie.</span>
+        <a href={facebook} target="_blank" rel="noreferrer">Facebook</a> <a href={instagram} target="_blank" rel="noreferrer">Instagram</a> <Link to="/entreprises">{t('Entreprises')}</Link> <Link to="/cadeaux">{t('Cadeaux')}</Link>
       </footer>
     </div>
   );

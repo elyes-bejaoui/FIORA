@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
-import { isAr } from '../i18n.js';
 
 let scriptPromise;
 function loadGoogleScript() {
@@ -55,13 +54,8 @@ export default function GoogleButton({ onSuccess }) {
     };
   }, [clientId, onSuccess]);
 
-  if (clientId === null) return null;
-  if (!clientId)
-    return (
-      <p className="muted small center">
-        {isAr() ? 'الدخول عبر غوغل غير مفعّل بعد.' : <>Connexion Google pas encore activée (ajoute <code>GOOGLE_CLIENT_ID</code> dans <code>server/.env</code>).</>}
-      </p>
-    );
+  // Google non configuré : les clients ne voient que la connexion par email
+  if (!clientId) return null;
   return (
     <div className="google-btn">
       <div ref={ref} />

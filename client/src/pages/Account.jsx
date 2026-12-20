@@ -1,3 +1,4 @@
+import Icon from '../components/icons.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { t, pname } from '../i18n.js';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -71,8 +72,8 @@ function Profile() {
 
       {isAdmin && (
         <div className="row-btns">
-          <Link to="/couts" className="btn">📊 Coûts & marges</Link>
-          <Link to="/admin" className="btn">🛡️ Administration</Link>
+          <Link to="/couts" className="btn">Coûts & marges</Link>
+          <Link to="/admin" className="btn">Administration</Link>
         </div>
       )}
 
@@ -128,7 +129,7 @@ function AvatarPicker() {
     <div className="avatar-picker">
       <label className="avatar-edit" title={t('Changer ma photo')}>
         {user.avatar_url ? <img className="avatar big" src={user.avatar_url} alt="" referrerPolicy="no-referrer" /> : <span className="avatar big">{user.name[0]}</span>}
-        <span className="avatar-cam">{busy ? '…' : '📷'}</span>
+        <span className="avatar-cam">{busy ? '…' : <Icon name="camera" size={17} />}</span>
         <input
           type="file"
           accept="image/*"

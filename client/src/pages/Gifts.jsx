@@ -34,7 +34,7 @@ function GiftCard({ pick, data, top, onOffer, occasion }) {
           {plant.toxicity_level === 'aucune' && !SPINY.has(plant.name) && <span className="badge ok">{t('🐾 Sans danger')}</span>}
           {toxic && <span className="badge danger">{t('⚠️ Toxique pour enfants et animaux')}</span>}
           {inSeason(plant) && <span className="badge warn">{t('🌸 De saison')}</span>}
-          <span className="badge">{place.icon} {t(place.short)}</span>
+          <span className="badge">{t(place.short)}</span>
         </div>
         {available ? (
           <>
@@ -129,7 +129,6 @@ export default function Gifts() {
       <div className="occasion-grid">
         {OCCASIONS.map((o) => (
           <button key={o.key} className={`occasion ${occasion?.key === o.key ? 'selected' : ''}`} onClick={() => chooseOccasion(o.key)}>
-            <span className="occasion-icon">{o.icon}</span>
             <span>{isAr() ? o.ar : t(o.label)}</span>
           </button>
         ))}
@@ -161,11 +160,10 @@ export default function Gifts() {
           </div>
 
           <div className="gift-intro">
-            <span className="occasion-icon big">{occasion.icon}</span>
             <div>
               <h2>{isAr() ? occasion.ar : t(occasion.label)}</h2>
               <p>{tr(occasion.intro)}</p>
-              {occasion.tip && <p className="gift-tip">ℹ️ {tr(occasion.tip)}</p>}
+              {occasion.tip && <p className="gift-tip">{tr(occasion.tip)}</p>}
             </div>
           </div>
 

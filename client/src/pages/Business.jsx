@@ -12,33 +12,30 @@ import { PlantPhoto } from '../components/PotPreview.jsx';
 const FORMULAS = [
   {
     key: 'essentiel',
-    icon: '🌱',
     name: 'Essentiel',
-    for: 'Petit bureau, comptoir, accueil · 3 à 8 plantes',
+    for: 'Petit bureau, comptoir, accueil, 3 à 8 plantes',
     items: ['Choix des plantes adaptées à ta lumière', 'Installation en pots FIORA', '1 passage d’entretien par mois', 'Arrosage, nettoyage des feuilles, contrôle des maladies'],
   },
   {
     key: 'confort',
-    icon: '🪴',
     name: 'Confort',
     popular: true,
-    for: 'Café, restaurant, open space · 8 à 20 plantes',
+    for: 'Café, restaurant, open space, 8 à 20 plantes',
     items: ['Tout l’Essentiel', '2 passages d’entretien par mois', 'Engrais, taille et rempotage inclus', 'Plante abîmée remplacée sans frais'],
   },
   {
     key: 'premium',
-    icon: '🌳',
     name: 'Premium',
-    for: 'Hôtel, grand restaurant, siège · 20 plantes et plus',
+    for: 'Hôtel, grand restaurant, siège, 20 plantes et plus',
     items: ['Tout le Confort', 'Grandes plantes et pots design (couleurs de ta marque)', 'Fleurs de saison renouvelées chaque trimestre', 'Interlocuteur dédié, passage sur simple appel'],
   },
 ];
 
 const BENEFITS = [
-  ['😊', 'Un lieu plus accueillant', 'Le vert rend un café, une salle d’attente ou un bureau plus chaleureux pour tes clients et ton équipe.'],
-  ['🧑‍🌾', 'Zéro souci pour toi', 'On choisit, on installe et on revient entretenir : tu n’as rien à arroser.'],
-  ['❄️', 'Des plantes qui tiennent', 'Choisies pour ta lumière, la clim et le climat de Tunis : pas de plantes qui meurent en 3 semaines.'],
-  ['🎨', 'À ton image', 'Pots en terre cuite naturelle ou colorée, assortis à ta déco ou aux couleurs de ta marque.'],
+  ['Un lieu plus accueillant', 'Le vert rend un café, une salle d’attente ou un bureau plus chaleureux pour tes clients et ton équipe.'],
+  ['Zéro souci pour toi', 'On choisit, on installe et on revient entretenir : tu n’as rien à arroser.'],
+  ['Des plantes qui tiennent', 'Choisies pour ta lumière, la clim et le climat de Tunis : pas de plantes qui meurent en 3 semaines.'],
+  ['À ton image', 'Pots en terre cuite naturelle ou colorée, assortis à ta déco ou aux couleurs de ta marque.'],
 ];
 
 const STEPS = [
@@ -109,13 +106,13 @@ export default function Business() {
         <span className="biz-kicker">{t('FIORA Pro')}</span>
         <h1>{t('Des plantes vivantes pour ton bureau, ton café ou ton restaurant')}</h1>
         <p>{t('On choisit les plantes, on les installe et on revient les entretenir chaque mois. Toi, tu profites du vert.')}</p>
-        {info?.b2b_zone && <p className="biz-zone">📍 {t('Zone')} : {info.b2b_zone}</p>}
+        {info?.b2b_zone && <p className="biz-zone">{t('Zone')} : {info.b2b_zone}</p>}
         <div className="row-btns">
           <a href="#devis" className="btn primary big">{t('📝 Demander un devis gratuit')}</a>
           {wa && (
             <a className="btn whatsapp big" target="_blank" rel="noreferrer"
               href={`https://wa.me/${wa}?text=${encodeURIComponent(t('Bonjour FIORA 🌿, je voudrais des plantes pour mon établissement.'))}`}>
-              💬 WhatsApp
+              WhatsApp
             </a>
           )}
         </div>
@@ -123,9 +120,8 @@ export default function Business() {
 
       <section>
         <div className="biz-benefits">
-          {BENEFITS.map(([icon, title, text]) => (
+          {BENEFITS.map(([title, text]) => (
             <div key={title} className="biz-benefit">
-              <span>{icon}</span>
               <strong>{t(title)}</strong>
               <p>{t(text)}</p>
             </div>
@@ -139,7 +135,6 @@ export default function Business() {
           {FORMULAS.map((f) => (
             <div key={f.key} className={`biz-formula ${f.popular ? 'popular' : ''}`}>
               {f.popular && <span className="gift-ribbon">{t('⭐ La plus choisie')}</span>}
-              <span className="biz-formula-icon">{f.icon}</span>
               <h3>{t(f.name)}</h3>
               <p className="muted small">{t(f.for)}</p>
               <div className="biz-price">{price(f.key)}</div>

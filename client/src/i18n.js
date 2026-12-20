@@ -37,9 +37,14 @@ export function onLangChange(f) {
   return () => listeners.delete(f);
 }
 
+// Les textes gardent leurs anciennes clés (avec emoji) ; on affiche sans emoji ni flèche finale.
+const DECOR = /\s*(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)[\uFE0F\u{1F3FB}-\u{1F3FF}]*(?:\u200D\p{Extended_Pictographic}\uFE0F?)*|\s*[→←]\s*$/gu;
+const clean = (s) => s.replace(DECOR, '').trimStart();
+
 /** Traduit un texte français (avec variables {nom}). */
 export function t(s, vars) {
   let out = lang === 'ar' && typeof s === 'string' ? AR[s] ?? s : s;
+  if (typeof out === 'string') out = clean(out);
   if (vars && typeof out === 'string') for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, v);
   return out;
 }

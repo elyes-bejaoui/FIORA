@@ -1,3 +1,4 @@
+import Icon from '../components/icons.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { t, pname } from '../i18n.js';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -60,7 +61,7 @@ export default function Search() {
       ) : (
         <>
           <section>
-            <h2 className="section-title">🌿 {t('Plantes')} <span className="sr-count">{plantHits.length}</span></h2>
+            <h2 className="section-title">{t('Plantes')} <span className="sr-count">{plantHits.length}</span></h2>
             <div className="sr-grid">
               {plantHits.map((p) => {
                 const item = shop.get(p.id);
@@ -72,14 +73,14 @@ export default function Search() {
                   <article key={p.id} className="sr-card">
                     <Link to={main} className="sr-img">
                       <ProductImage src={item?.photo || plantPhoto(p)} alt={pname(p)} emoji={p.emoji} />
-                      {cat && <span className="sr-cat">{cat.icon} {cat.label}</span>}
+                      {cat && <span className="sr-cat">{cat.label}</span>}
                       <FavButton plantId={p.id} className="sr-fav" />
                     </Link>
                     <div className="sr-body">
                       <Link to={main} className="sr-name">{pname(p)}</Link>
                       {p.latin_name && <em className="sr-latin">{p.latin_name}</em>}
                       <div className="sr-tags">
-                        {tox && <span className={`sr-tag ${tox.cls}`}>{tox.cls === 'ok' ? '🐾' : '⚠️'} {t(tox.label)}</span>}
+                        {tox && <span className={`sr-tag ${tox.cls}`}>{t(tox.label)}</span>}
                         {item && <span className={`sr-tag ${out ? 'danger' : 'ok'}`}>{out ? t('Épuisé') : t('En stock')}</span>}
                       </div>
                       <div className="sr-foot">
@@ -88,7 +89,7 @@ export default function Search() {
                         ) : (
                           <span className="sr-na">{item ? t('Bientôt de retour') : t('Pas encore en vente')}</span>
                         )}
-                        <Link to={`/dictionnaire/${p.id}`} className="sr-care" title={t("Fiche d’entretien")}>📖</Link>
+                        <Link to={`/dictionnaire/${p.id}`} className="sr-care" title={t("Fiche d’entretien")} aria-label={t("Fiche d’entretien")}><Icon name="book" size={20} /></Link>
                       </div>
                     </div>
                   </article>
@@ -100,7 +101,7 @@ export default function Search() {
 
           {potHits.length > 0 && (
             <section>
-              <h2 className="section-title">🏺 {t('Pots')} <span className="sr-count">{potHits.length}</span></h2>
+              <h2 className="section-title">{t('Pots')} <span className="sr-count">{potHits.length}</span></h2>
               <div className="sr-grid pots">
                 {potHits.map((p) => (
                   <article key={p.id} className="sr-card pot">

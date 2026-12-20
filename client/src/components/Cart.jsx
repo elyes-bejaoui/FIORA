@@ -1,3 +1,4 @@
+import Icon from './icons.jsx';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t, pname } from '../i18n.js';
@@ -88,7 +89,7 @@ export function CartButton() {
 
 export function CartModal({ data, cart, setQty, clear, onClose }) {
   const { user } = useAuth();
-  const methods = data.payment_methods || [{ id: 'livraison', label: 'Paiement en main propre (à la remise)', icon: '🤝' }];
+  const methods = data.payment_methods || [{ id: 'livraison', label: 'Paiement en main propre (à la remise)' }];
   const gift = readGiftIntent(); // message choisi dans la page « Idées cadeaux »
   const [form, setForm] = useState({
     customer_name: user?.name || '',
@@ -157,7 +158,7 @@ export function CartModal({ data, cart, setQty, clear, onClose }) {
     return (
       <Modal title={t("Merci ! 🌿")} onClose={onClose}>
         <p>{t('Ta demande n°{id} ({total}) est bien enregistrée. Nous te contactons rapidement pour convenir du jour et du lieu de remise.', { id: done.id, total: money(done.total, data.currency) })}</p>
-        {done.payment_info && <p className="notice">📱 {done.payment_info}</p>}
+        {done.payment_info && <p className="notice">{done.payment_info}</p>}
         <Link className="btn block" to={`/commande/${done.id}?k=${done.key}`} onClick={onClose}>{t("Suivre ma commande")}</Link>
         {wa && (
           <a className="btn whatsapp block" href={wa} target="_blank" rel="noreferrer">
@@ -178,7 +179,7 @@ export function CartModal({ data, cart, setQty, clear, onClose }) {
             {lines.map((l, i) => (
               <li key={l.pack_id ? `pk${l.pack_id}` : `${l.plant_id}-${l.pot_id}`}>
                 {l.pack ? (
-                  <span className="pack-icon">🎁</span>
+                  <span className="pack-icon"><Icon name="gift" size={34} /></span>
                 ) : (
                   <CompositionImage combo={l.combo} plant={l.plant} pot={l.pot} height={64} />
                 )}
@@ -230,7 +231,7 @@ export function CartModal({ data, cart, setQty, clear, onClose }) {
               {methods.map((m) => (
                 <label key={m.id} className={`pay-option ${form.payment_method === m.id ? 'active' : ''}`}>
                   <input type="radio" name="pay" value={m.id} checked={form.payment_method === m.id} onChange={set('payment_method')} />
-                  <span>{m.icon} {t(m.label)}</span>
+                  <span>{t(m.label)}</span>
                 </label>
               ))}
               {method?.info && <p className="muted small">{method.id === 'd17' ? t('Envoie le montant par D17 au numéro indiqué, avec ton numéro de commande. Nous confirmons dès réception.') + ' ' + (method.info.match(/\d[\d ]{6,}/)?.[0] || '') : method.info}</p>}

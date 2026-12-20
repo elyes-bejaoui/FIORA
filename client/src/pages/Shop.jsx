@@ -165,10 +165,10 @@ export default function Shop() {
       {open && <div className="bk-backdrop" onClick={() => setOpen(false)} />}
       <aside className={open ? 'bk-drawer open' : 'bk-drawer'} aria-hidden={!open}>
         <div className="bk-drawer-top">
-          <h3>🌿 {t('Filtres')}</h3>
+          <h3>{t('Filtres')}</h3>
           <button onClick={() => setOpen(false)} aria-label={t('Fermer')}>✕</button>
         </div>
-        <input className="bk-search" type="search" placeholder={`🔍 ${t('Rechercher une plante…')}`} value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="bk-search" type="search" placeholder={t('Rechercher une plante…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <h4>{t('Trier par')}</h4>
         <div className="bk-chips">
           {SORTS.map(([k, l]) => (

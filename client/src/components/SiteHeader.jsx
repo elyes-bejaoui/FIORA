@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { CartButton } from './Cart.jsx';
+import Icon from './icons.jsx';
 import { useAuth } from '../auth.jsx';
 import { setLang, isAr, t } from '../i18n.js';
 
@@ -16,30 +17,24 @@ function useTheme() {
     setDark(next);
     document.documentElement.dataset.theme = next ? 'dark' : 'light';
     try { localStorage.setItem('fiora-theme', next ? 'dark' : 'light'); } catch {}
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#121814' : '#1f3d2b');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#10161f' : '#1f4b99');
   };
   return [dark, toggle];
 }
 import { FACEBOOK_URL, INSTAGRAM_URL } from '../pages/Home.jsx';
 
-const ANNOUNCES = [
-  '🌿 Plantes préparées à la main à Carthage',
-  '💰 Tous nos prix sont en dinars tunisiens (DT)',
-  '🪴 Rempotage et décoration inclus',
-  '🎁 Emballage cadeau disponible',
-  '💬 Conseils gratuits après l’achat',
-];
+const ANNOUNCES = ['🌿 Plantes préparées à la main à Carthage', '🪴 Rempotage et décoration inclus', '🎁 Emballage cadeau disponible'];
 
 // Liens de la barre des catégories
 const SHOP_LINKS = [
-  { to: '/boutique', label: 'Toute la boutique', icon: '🛍️' },
+  { to: '/boutique', label: 'Toute la boutique' },
   { to: '/boutique?cat=interieur', label: 'Plantes d’intérieur' },
   { to: '/boutique?cat=exterieur', label: 'Balcon / extérieur' },
   { to: '/boutique?cat=succulente', label: 'Plantes grasses' },
   { to: '/boutique?cat=fleurie', label: 'Fleuries' },
   { to: '/boutique?cat=aromatique', label: 'Aromatiques' },
-  { to: '/composer', label: 'Composer', icon: '🪴' },
-  { to: '/cadeaux', label: 'Cadeaux', icon: '🎁' },
+  { to: '/composer', label: 'Composer' },
+  { to: '/cadeaux', label: 'Cadeaux' },
 ];
 
 function SearchBox() {
@@ -90,11 +85,7 @@ export default function SiteHeader() {
   return (
     <header className={compact ? 'site-header compact' : 'site-header'}>
       <div className="announce" aria-label={t('Informations')}>
-        <div className="announce-track">
-          {[...ANNOUNCES, ...ANNOUNCES].map((a, i) => (
-            <span key={i} aria-hidden={i >= ANNOUNCES.length}>{t(a)}</span>
-          ))}
-        </div>
+        {ANNOUNCES.map((a) => <span key={a}>{t(a)}</span>)}
       </div>
 
       <div className="header-main">
@@ -127,8 +118,8 @@ export default function SiteHeader() {
           </button>
           {isAdmin && (
             <>
-              <NavLink to="/couts" className="hdr-icon admin-ico"><span className="hdr-emoji">📊</span><span className="hdr-label">{t('Coûts')}</span></NavLink>
-              <NavLink to="/admin" className="hdr-icon admin-ico"><span className="hdr-emoji">🛡️</span><span className="hdr-label">{t('Admin')}</span></NavLink>
+              <NavLink to="/couts" className="hdr-icon admin-ico"><Icon name="chart" size={26} /><span className="hdr-label">{t('Coûts')}</span></NavLink>
+              <NavLink to="/admin" className="hdr-icon admin-ico"><Icon name="shield" size={26} /><span className="hdr-label">{t('Admin')}</span></NavLink>
             </>
           )}
           <NavLink to="/compte" className="hdr-icon">
@@ -146,10 +137,10 @@ export default function SiteHeader() {
           <NavLink to="/" end className="hnav">{t('Accueil')}</NavLink>
           {SHOP_LINKS.map((l) => (
             <Link key={l.to} to={l.to} className={isOn(l.to) ? 'hnav active' : 'hnav'}>
-              {l.icon && <span className="hnav-ico">{l.icon}</span>}{t(l.label)}
+              {t(l.label)}
             </Link>
           ))}
-          <NavLink to="/dictionnaire" className="hnav">📖 {isAdmin ? t('Plantes') : t('Dictionnaire')}</NavLink>
+          <NavLink to="/dictionnaire" className="hnav">{isAdmin ? t('Plantes') : t('Dictionnaire')}</NavLink>
         </div>
       </nav>
     </header>

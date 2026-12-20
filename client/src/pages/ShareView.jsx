@@ -59,9 +59,9 @@ export function ShareCompo() {
         </div>
         {plant.description && !isAr() && <p>{plant.description}</p>}
         <ul className="mini-care">
-          {!isAr() && <li>☀️ {plant.light?.split('.')[0]}</li>}
-          <li>{WATER_NEED[plant.water_need]?.icon || '💧'} {isAr() ? WATER_NEED[plant.water_need]?.label : plant.water_summer?.split('.')[0]}</li>
-          <li>🌱 {t('Entretien')} : {DIFFICULTY[plant.difficulty]}</li>
+          {!isAr() && <li>{plant.light?.split('.')[0]}</li>}
+          <li>{isAr() ? WATER_NEED[plant.water_need]?.label : plant.water_summer?.split('.')[0]}</li>
+          <li>{t('Entretien')} : {DIFFICULTY[plant.difficulty]}</li>
           <li>{t("🪨 Rempotée avec terreau et cailloux décoratifs, prête à poser ou à offrir")}</li>
         </ul>
         <div className="row-btns">
@@ -118,7 +118,7 @@ export function SharePack() {
         </div>
         {pk.separate_price > pk.price && <span className="badge ok">{t('Tu économises {montant}', { montant: money(pk.separate_price - pk.price, data.currency) })}</span>}
         {pk.description && <p>{pk.description}</p>}
-        {pk.is_coupe && <p className="small">🪴 {t('Toutes les plantes dans :')} <strong>{pk.pot.name}</strong></p>}
+        {pk.is_coupe && <p className="small">{t('Toutes les plantes dans :')} <strong>{pk.pot.name}</strong></p>}
         <ul className="pack-items">
           {pk.items.map((it) => {
             const p = data.plants.find((x) => x.id === it.plant_id);

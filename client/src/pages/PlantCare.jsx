@@ -14,15 +14,15 @@ import { useAuth } from '../auth.jsx';
 const GrowthPanel = lazy(() => import('../components/GrowthPanel.jsx'));
 
 const SECTIONS = [
-  ['light', '☀️', 'Lumière'],
-  ['water_summer', '💧', 'Arrosage en été'],
-  ['water_winter', '🌧️', 'Arrosage en hiver'],
-  ['temperature', '🌡️', 'Température'],
-  ['humidity', '💨', 'Humidité'],
-  ['soil', '🪨', 'Terre / substrat'],
-  ['fertilizer', '🧪', 'Engrais'],
-  ['repotting', '🪴', 'Rempotage'],
-  ['propagation', '✂️', 'Multiplication'],
+  ['light', 'Lumière'],
+  ['water_summer', 'Arrosage en été'],
+  ['water_winter', 'Arrosage en hiver'],
+  ['temperature', 'Température'],
+  ['humidity', 'Humidité'],
+  ['soil', 'Terre / substrat'],
+  ['fertilizer', 'Engrais'],
+  ['repotting', 'Rempotage'],
+  ['propagation', 'Multiplication'],
 ];
 
 export default function PlantCare() {
@@ -62,10 +62,10 @@ export default function PlantCare() {
           <p className="muted"><em>{p.latin_name}</em>{p.arabic_name && <> · <span className="arabic">{isAr() ? p.name : p.arabic_name}</span></>}</p>
           {p.description && <p>{p.description}</p>}
           <div className="badges">
-            <span className="badge">{CATEGORIES[p.category]?.icon} {CATEGORIES[p.category]?.label}</span>
+            <span className="badge">{CATEGORIES[p.category]?.label}</span>
             <span className={`badge diff-${p.difficulty}`}>{t('Entretien')} : {DIFFICULTY[p.difficulty]}</span>
             <span className={`badge ${tox.cls}`}>{tox.label}</span>
-            {WATER_NEED[p.water_need] && <span className="badge">{WATER_NEED[p.water_need].icon} {WATER_NEED[p.water_need].label}</span>}
+            {WATER_NEED[p.water_need] && <span className="badge">{WATER_NEED[p.water_need].label}</span>}
             {p.cycle === 'annuelle'
               ? <span className="badge annual">{t('🌼 Annuelle')}</span>
               : <span className="badge perennial">{t('🌿 Vivace')}</span>}
@@ -110,10 +110,10 @@ export default function PlantCare() {
       {isAr() && <p className="notice small">{t('Les conseils détaillés ci-dessous sont pour l’instant en français.')}</p>}
 
       <div className="care-grid">
-        {SECTIONS.map(([key, icon, title]) =>
+        {SECTIONS.map(([key, title]) =>
           p[key] ? (
             <section key={key} className="care-card">
-              <h3>{icon} {t(title)}</h3>
+              <h3>{t(title)}</h3>
               <p>{p[key]}</p>
             </section>
           ) : null

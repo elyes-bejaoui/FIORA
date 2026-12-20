@@ -1,3 +1,4 @@
+import Icon from '../components/icons.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
@@ -61,7 +62,7 @@ function PotCatalog({ data, plantId, potId, onPick }) {
       <div className="catalog-chips">
         <button className={cat === 'all' ? 'chip active' : 'chip'} onClick={() => setCat('all')}>{t('Tous')}</button>
         {Object.entries(POT_CATEGORIES).map(([k, v]) => (
-          <button key={k} className={cat === k ? 'chip active' : 'chip'} onClick={() => setCat(k)} title={t(v.long)}>{v.icon}</button>
+          <button key={k} className={cat === k ? 'chip active' : 'chip'} onClick={() => setCat(k)}>{t(v.label)}</button>
         ))}
       </div>
       <div className="catalog-list">
@@ -75,13 +76,13 @@ function PotCatalog({ data, plantId, potId, onPick }) {
           const selected = g.variants.some((v) => v.id === potId);
           return (
             <div key={g.key} className={`cat-card pot ${selected ? 'selected' : ''} ${bad ? 'dim' : ''}`} onClick={() => onPick(shown.id)} role="button" tabIndex={0}>
-              {isAdvised && <span className="cat-flag">⭐</span>}
+              {isAdvised && <span className="cat-flag">{t('Conseillé')}</span>}
               <div className="cat-visual">
                 {shown.image_url ? <img src={shown.image_url} alt="" /> : <PotPreview pot={shown} showPlant={false} height={62} fit />}
               </div>
               <div className="cat-info">
                 <strong>{g.name}</strong>
-                <span className="muted small">{POT_CATEGORIES[shown.category]?.icon} {SIZES[shown.size]}{bad ? ' · ⚠️' : ''}</span>
+                <span className="muted small">{SIZES[shown.size]}{bad ? `, ${t('déconseillé')}` : ''}</span>
                 {g.variants.length > 1 && (
                   <div className="swatches">
                     {g.variants.map((v) => <Swatch key={v.id} pot={v} size={20} selected={v.id === potId} onClick={() => onPick(v.id)} />)}
@@ -89,7 +90,7 @@ function PotCatalog({ data, plantId, potId, onPick }) {
                 )}
                 {ideal.length > 0 && (
                   <span className={`cat-ideal ${loves ? 'on' : ''}`}>
-                    {loves ? '💚 ' : '🌿 '}{ideal.slice(0, 3).map((p) => pname(p)).join(', ')}
+                    {ideal.slice(0, 3).map((p) => pname(p)).join(', ')}
                   </span>
                 )}
                 {combo && <span className="cat-price">{money(combo.price, data.currency)}</span>}
@@ -154,7 +155,7 @@ function PlantCatalog({ data, plantId, onPick }) {
         <button className={cat === 'all' ? 'chip active' : 'chip'} onClick={() => setCat('all')}>{t('Toutes')}</button>
         {Object.entries(CATEGORIES).map(([k, v]) =>
           data.plants.some((p) => p.category === k) ? (
-            <button key={k} className={cat === k ? 'chip active' : 'chip'} onClick={() => setCat(k)} title={t(v.label)}>{v.icon}</button>
+            <button key={k} className={cat === k ? 'chip active' : 'chip'} onClick={() => setCat(k)}>{t(v.label)}</button>
           ) : null,
         )}
       </div>
@@ -164,7 +165,7 @@ function PlantCatalog({ data, plantId, onPick }) {
           const inStock = g.variants.some((v) => v.stock_qty > 0);
           return (
             <div key={g.key} role="button" tabIndex={0} className={`cat-card plant ${g.variants.some((v) => v.id === plantId) ? 'selected' : ''} ${inStock ? '' : 'dim'}`} onClick={() => onPick(shown.id)}>
-              {inSeason(shown, month) && <span className="cat-flag">🌸</span>}
+              {inSeason(shown, month) && <span className="cat-flag">{t('De saison')}</span>}
               <PlantThumb plant={withPhoto(g, shown)} size={92} className="square" />
               <strong>{g.variants.length > 1 ? g.name : pname(shown)}</strong>
               {g.variants.length > 1 && (
@@ -267,7 +268,7 @@ export default function Composer() {
       <div className="studio">
         {/* ------------------------- Pots (gauche) ------------------------- */}
         <aside className={`studio-panel left ${flash === 'pots' ? 'flash' : ''}`}>
-          <h2>🏺 {t('Pots')}</h2>
+          <h2>{t('Pots')}</h2>
           <PotCatalog data={data} plantId={plantId} potId={potId} onPick={choosePot} />
         </aside>
 
@@ -280,7 +281,7 @@ export default function Composer() {
               <Pot3D plant={plant} pot={pot} height={wide ? 430 : 340} onPotClick={() => open('pots')} onPlantClick={() => open('plants')} />
             )}
             {combo?.image_url && (
-              <button className="stage-toggle" onClick={() => setShowPhoto(!showPhoto)}>{showPhoto ? '🧊 3D' : t('📷 Photo réelle')}</button>
+              <button className="stage-toggle" onClick={() => setShowPhoto(!showPhoto)}>{showPhoto ? '3D' : t('📷 Photo réelle')}</button>
             )}
             <span className="stage-hint">↔ {t('Glisse pour tourner')}</span>
           </div>
@@ -292,7 +293,7 @@ export default function Composer() {
             </button>
             <span className="picker-plus">+</span>
             <button className="picker" onClick={() => open('pots')}>
-              {pot ? <PotPreview pot={pot} showPlant={false} height={30} fit /> : <span className="picker-empty">🏺</span>}
+              {pot ? <PotPreview pot={pot} showPlant={false} height={30} fit /> : <span className="picker-empty"><Icon name="pot" /></span>}
               <span><small>{t('Pot')}</small><strong>{pot ? pot.model || pot.name : t('Choisir')}</strong></span>
             </button>
           </div>
@@ -317,7 +318,7 @@ export default function Composer() {
 
           {pot && idealPlants(pot, plants).length > 0 && (
             <div className="stage-ideal">
-              <span className="muted small">🌿 {t('Va très bien avec')} :</span>
+              <span className="muted small">{t('Va très bien avec')} :</span>
               {idealPlants(pot, plants).slice(0, 6).map((p) => (
                 <button key={p.id} className={`ideal-chip ${p.id === plantId ? 'on' : ''}`} onClick={() => setPlantId(p.id)} title={pname(p)}>
                   <PlantThumb plant={p} size={26} /> {pname(p)}
@@ -342,41 +343,40 @@ export default function Composer() {
                   {plant.stock_qty <= 0 || (pot.stock_qty != null && pot.stock_qty <= 0) ? t('Épuisé') : added ? t('✓ Ajoutée') : t('🛒 Ajouter au panier')}
                 </button>
                 <ShareButton
-                  className="btn ghost icon-btn"
+                  className="btn ghost"
                   url={`${siteUrl(data.public_url)}/c/${plant.id}/${pot.id}`}
                   title={`${plant.name} en pot « ${pot.name} » — ${money(combo.price, data.currency)} | FIORA`}
-                  label="🔗"
                 />
               </div>
 
               <div className="stage-tags">
                 {best?.pot_id === potId || variants.some((v) => v.id === best?.pot_id) ? (
-                  <span className="badge ok">⭐ {t('Pot idéal')}</span>
+                  <span className="badge ok">{t('Pot idéal')}</span>
                 ) : (
                   bestPot && (
                     <button className="badge warn as-btn" onClick={() => setPotId(bestPot.id)}>
-                      💡 {t('Conseillé')} : {bestPot.model || bestPot.name} →
+                      💡 {t('Conseillé')} : {bestPot.model || bestPot.name}
                     </button>
                   )
                 )}
-                {combo.fit.level === 'attention' && <span className="badge danger">⚠️ {t(combo.fit.label)}</span>}
+                {combo.fit.level === 'attention' && <span className="badge danger">{t(combo.fit.label)}</span>}
                 {combo.label && <span className="tag tag-premium">{t(combo.label)}</span>}
               </div>
 
               <div className="stage-icons">
-                <span title={t('Arrosage')}>{WATER_NEED[plant.water_need]?.icon || '💧'} {t(WATER_NEED[plant.water_need]?.label || 'Arrosage moyen')}</span>
-                <span title={t('Entretien')}>🌱 {DIFFICULTY[plant.difficulty]}</span>
-                <button className="as-link" onClick={() => setPlaceOpen(true)}>{place.icon} {t(place.short)}</button>
-                <Link to={`/dictionnaire/${plant.id}`}>📖 {t('Fiche')}</Link>
+                <span title={t('Arrosage')}>{t(WATER_NEED[plant.water_need]?.label || 'Arrosage moyen')}</span>
+                <span>{t('Entretien')} : {DIFFICULTY[plant.difficulty]}</span>
+                <button className="as-link" onClick={() => setPlaceOpen(true)}>{t(place.short)}</button>
+                <Link to={`/dictionnaire/${plant.id}`}>{t('Fiche')}</Link>
               </div>
             </>
           )}
-          {!plant && <p className="muted center">👉 {t('Choisis une plante')}</p>}
+          {!plant && <p className="muted center">{t('Choisis une plante')}</p>}
         </section>
 
         {/* ------------------------ Plantes (droite) ------------------------ */}
         <aside className={`studio-panel right ${flash === 'plants' ? 'flash' : ''}`}>
-          <h2>🌿 {t('Plantes')}</h2>
+          <h2>{t('Plantes')}</h2>
           <PlantCatalog data={data} plantId={plantId} onPick={choosePlant} />
         </aside>
       </div>
@@ -386,7 +386,7 @@ export default function Composer() {
         <div className="sheet-backdrop" onClick={() => setSheet(null)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             <div className="sheet-head">
-              <strong>{sheet === 'pots' ? `🏺 ${t('Choisis ton pot')}` : `🌿 ${t('Choisis ta plante')}`}</strong>
+              <strong>{sheet === 'pots' ? t('Choisis ton pot') : t('Choisis ta plante')}</strong>
               <button className="btn ghost icon-btn" onClick={() => setSheet(null)}>✕</button>
             </div>
             {sheet === 'pots' ? (

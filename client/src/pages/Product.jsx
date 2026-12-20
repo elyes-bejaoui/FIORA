@@ -167,9 +167,10 @@ export function ShareCompo() {
         </button>
 
         <ul className="bk-pp-lines">
-          <li>🪴 {t('Rempotage inclus')}</li>
-          <li>💧 {WATER_NEED[plant.water_need]?.label || '—'} · {DIFFICULTY[plant.difficulty] ? t(DIFFICULTY[plant.difficulty]) : ''}</li>
-          {tox && <li>🐾 {t(tox.label)}</li>}
+          <li>{t('Rempotage inclus')}</li>
+          <li>{t('Arrosage')} : {WATER_NEED[plant.water_need]?.label || '—'}</li>
+          {DIFFICULTY[plant.difficulty] && <li>{t('Entretien')} : {t(DIFFICULTY[plant.difficulty])}</li>}
+          {tox && <li>{t('Enfants et animaux')} : {t(tox.label)}</li>}
         </ul>
 
         <div className="bk-pp-links">

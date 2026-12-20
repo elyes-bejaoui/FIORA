@@ -30,7 +30,7 @@ export default function OrderStatus() {
         <h1>{t('Commande n°{id}', { id: o.id })}</h1>
         {o.payment_method !== 'livraison' && o.payment_status === 'paye' && <div className="notice ok">{t("✅ Paiement reçu, merci ! Nous préparons ta commande.")}</div>}
         {o.payment_status === 'echec' && <div className="notice danger">{t("Le paiement n’a pas abouti. Contacte-nous ou repasse la commande avec le paiement en main propre.")}</div>}
-        {o.payment_method === 'd17' && o.payment_status === 'a_payer' && d17?.info && <div className="notice">📱 {d17.info}</div>}
+        {o.payment_method === 'd17' && o.payment_status === 'a_payer' && d17?.info && <div className="notice">{d17.info}</div>}
 
         {o.status === 'annulée' ? (
           <div className="notice">{t("Cette commande a été annulée.")}</div>
@@ -50,7 +50,7 @@ export default function OrderStatus() {
             </li>
           ))}
           {o.gift_wrap ? (
-            <li><span className="grow">🎁 {t('Emballage cadeau')}{o.gift_message ? ` — « ${o.gift_message} »` : ''}</span></li>
+            <li><span className="grow">{t('Emballage cadeau')}{o.gift_message ? ` — « ${o.gift_message} »` : ''}</span></li>
           ) : null}
         </ul>
         <div className="cart-total"><span>{t('Total')}</span><strong>{money(o.total)}</strong></div>

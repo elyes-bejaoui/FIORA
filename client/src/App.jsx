@@ -18,6 +18,7 @@ import InstallHint from './components/InstallHint.jsx';
 import SiteHeader from './components/SiteHeader.jsx';
 import Shop from './pages/Shop.jsx';
 import { useAuth } from './auth.jsx';
+import Icon from './components/icons.jsx';
 import { t } from './i18n.js';
 
 function RequireAdmin({ children }) {
@@ -33,17 +34,17 @@ export default function App() {
   const { user, isAdmin } = useAuth();
 
   const NAV = [
-    { to: '/', label: t("Accueil"), icon: '🏠', end: true },
-    { to: '/composer', label: t("Composer"), icon: '🪴' },
-    { to: '/boutique', label: t("Boutique"), icon: '🛍️' },
-    { to: '/dictionnaire', label: isAdmin ? t("Plantes") : t("Dictionnaire"), icon: '📖' },
+    { to: '/', label: t("Accueil"), icon: 'home', end: true },
+    { to: '/composer', label: t("Composer"), icon: 'pot' },
+    { to: '/boutique', label: t("Boutique"), icon: 'bag' },
+    { to: '/dictionnaire', label: isAdmin ? t("Plantes") : t("Dictionnaire"), icon: 'book' },
     ...(isAdmin
       ? [
-          { to: '/couts', label: t('Coûts'), icon: '📊' },
-          { to: '/admin', label: t('Admin'), icon: '🛡️' },
+          { to: '/couts', label: t('Coûts'), icon: 'chart' },
+          { to: '/admin', label: t('Admin'), icon: 'shield' },
         ]
       : []),
-    { to: '/compte', label: user ? user.name.split(' ')[0] : t("Connexion"), icon: user ? '👤' : '🔑' },
+    { to: '/compte', label: user ? user.name.split(' ')[0] : t("Connexion"), icon: 'user' },
   ];
 
   return (
@@ -78,7 +79,7 @@ export default function App() {
       <nav className="bottomnav" style={{ gridTemplateColumns: `repeat(${NAV.length}, 1fr)` }}>
         {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.end}>
-            <span className="icon">{n.icon}</span>
+            <Icon name={n.icon} />
             <span>{n.label}</span>
           </NavLink>
         ))}
