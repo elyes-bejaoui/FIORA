@@ -4,7 +4,7 @@ import { advisePots, POT_CATEGORY_LABELS } from '../pricing.js';
 import { loadContext, listPacks, priceOrder, extraSettings } from '../orders.js';
 import { paymentMethods, createPayment, verifyPayment } from '../payments.js';
 import { requireUser } from '../auth.js';
-import { upload } from '../uploads.js';
+import { upload, saveUpload, UPLOAD_ERROR } from '../uploads.js';
 
 // Champs jamais envoyés au client (prix d'achat = confidentiel).
 const hidePrivate = ({ purchase_price, ...rest }) => rest;
@@ -186,9 +186,9 @@ export default function publicRoutes(db) {
     res.status(201).json({ id, status: 'en_attente' });
   });
 
-  r.post('/reviews/upload', requireUser, upload.single('image'), (req, res) => {
-    if (!req.file) return res.status(400).json({ error: 'Image manquante (jpg, png, webp, max 6 Mo)' });
-    res.status(201).json({ url: `/uploads/${req.file.filename}` });
+  r.post('/reviews/upload', requireUser, upload.single('image'), async (req, res, next) => {
+    if (!req.file) return res.status(400).json({ error: UPLOAD_ERROR });
+    try { res.status(201).json({ url: await saveUpload(req.file) }); } catch (e) { next(e); }
   });
 
   return r;

@@ -559,33 +559,64 @@ function PlantsTab({ data, reload }) {
 
 function PotsTab({ data, reload }) {
   const [editing, setEditing] = useState(null);
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState('');
   const cur = data.settings.currency;
   const del = async (p) => {
     if (!confirm(`Supprimer « ${p.name} » ?`)) return;
     await api.admin.deletePot(p.id);
     reload();
   };
+  const nq = q.trim().toLowerCase();
+  const list = data.pots.filter((p) => (!cat || p.category === cat) && (!nq || p.name.toLowerCase().includes(nq)));
   return (
     <section>
-      <div className="row-btns end">
+      <div className="potc-toolbar">
+        <input type="search" placeholder="🔍 Rechercher un pot…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="potc-filters">
+          <button className={!cat ? 'on' : ''} onClick={() => setCat('')}>Tous <span>{data.pots.length}</span></button>
+          {Object.entries(POT_CATEGORIES).map(([k, v]) => {
+            const n = data.pots.filter((p) => p.category === k).length;
+            return n ? <button key={k} className={cat === k ? 'on' : ''} onClick={() => setCat(k)}>{v.icon} {v.label} <span>{n}</span></button> : null;
+          })}
+        </div>
         <button className="btn primary" onClick={() => setEditing({})}>+ Ajouter un pot</button>
       </div>
-      <div className="pot-list">
-        {data.pots.map((p) => (
-          <div key={p.id} className="pot-item">
-            <PotPreview pot={p} showPlant={false} height={80} />
-            <div className="grow">
-              <strong>{p.name}</strong>
-              <div className="muted small">{POT_CATEGORIES[p.category]?.long}</div>
-              <div className="muted small">{SIZES[p.size]} · {p.material}{p.diameter_cm ? ` · Ø ${p.diameter_cm} cm` : ''}{p.has_drainage ? '' : ' · ⚠️ sans trou'}</div>
-              <div>{money(p.purchase_price, cur)} · <span className={`badge ${availability(p.stock_qty).cls}`}>{availability(p.stock_qty).label}</span></div>
-            </div>
-            <div className="actions">
-              <button className="icon-btn" onClick={() => setEditing(p)}>✏️</button>
-              <button className="icon-btn" onClick={() => del(p)}>🗑️</button>
-            </div>
-          </div>
-        ))}
+      <div className="potc-grid">
+        {list.map((p) => {
+          const [model, variant] = p.name.split(/\s+[—–]\s+/);
+          const av = availability(p.stock_qty);
+          return (
+            <article key={p.id} className={`potc${p.in_shop ? '' : ' hidden'}`}>
+              <div className="potc-visual">
+                {p.image_url ? <img src={p.image_url} alt={p.name} /> : <PotPreview pot={p} showPlant={false} fit height={120} />}
+                <span className="potc-cat">{POT_CATEGORIES[p.category]?.icon} {POT_CATEGORIES[p.category]?.label}</span>
+                <span className={`potc-stock ${av.cls}`}>{av.label}</span>
+              </div>
+              <div className="potc-body">
+                <strong className="potc-name">{model}</strong>
+                {variant && <span className="potc-variant"><i style={{ background: p.color }} />{variant}</span>}
+                <div className="potc-chips">
+                  {SIZES[p.size] && <span>📐 {SIZES[p.size]}</span>}
+                  {p.diameter_cm ? <span>Ø {p.diameter_cm} cm</span> : null}
+                  {p.material && <span>{p.material}</span>}
+                  {!p.has_drainage && <span className="warn">⚠️ Sans trou</span>}
+                  {!p.in_shop && <span className="warn">Masqué</span>}
+                </div>
+              </div>
+              <div className="potc-foot">
+                <div className="potc-price"><small>Prix d’achat</small><strong>{money(p.purchase_price, cur)}</strong></div>
+                <button className="potc-btn" onClick={() => setEditing(p)} title="Modifier" aria-label="Modifier">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></svg>
+                </button>
+                <button className="potc-btn del" onClick={() => del(p)} title="Supprimer" aria-label="Supprimer">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                </button>
+              </div>
+            </article>
+          );
+        })}
+        {list.length === 0 && <p className="muted">Aucun pot trouvé.</p>}
       </div>
       {editing && <PotForm pot={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} />}
     </section>

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { upload } from '../uploads.js';
+import { upload, saveUpload, UPLOAD_ERROR } from '../uploads.js';
 import crypto from 'node:crypto';
 import financeRoutes from './finance.js';
 import facebookRoutes from './facebook.js';
@@ -511,9 +511,9 @@ export default function adminRoutes(db) {
   });
 
   // ------------------------------- Photos -------------------------------
-  r.post('/upload', upload.single('image'), (req, res) => {
-    if (!req.file) return res.status(400).json({ error: 'Image manquante (jpg, png, webp, max 6 Mo)' });
-    res.status(201).json({ url: `/uploads/${req.file.filename}` });
+  r.post('/upload', upload.single('image'), async (req, res, next) => {
+    if (!req.file) return res.status(400).json({ error: UPLOAD_ERROR });
+    try { res.status(201).json({ url: await saveUpload(req.file) }); } catch (e) { next(e); }
   });
 
   return r;

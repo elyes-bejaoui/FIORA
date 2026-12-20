@@ -8,13 +8,15 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "seed": "node src/seed.js",
-    "reset": "node src/seed.js --reset"
+    "reset": "node src/seed.js --reset",
+    "push-turso": "node src/push-turso.js"
   },
   "dependencies": {
-    "better-sqlite3": "^12.2.0",
+    "@vercel/blob": "^2.0.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
+    "libsql": "^0.5.29",
     "multer": "^2.0.2",
     "nodemailer": "^7.0.13"
   }

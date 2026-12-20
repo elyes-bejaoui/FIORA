@@ -5,7 +5,7 @@
 // =====================================================================
 import { Router } from 'express';
 import crypto from 'node:crypto';
-import { upload } from './uploads.js';
+import { upload, saveUpload, UPLOAD_ERROR } from './uploads.js';
 
 const SESSION_DAYS = 30;
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
@@ -186,9 +186,11 @@ export function authRoutes(db) {
   });
 
   /** Photo de profil */
-  r.post('/avatar', requireUser, upload.single('image'), (req, res) => {
-    if (!req.file) return res.status(400).json({ error: 'Image manquante (jpg, png, webp, max 6 Mo)' });
-    db.prepare('UPDATE users SET avatar_url = ? WHERE id = ?').run(`/uploads/${req.file.filename}`, req.user.id);
+  r.post('/avatar', requireUser, upload.single('image'), async (req, res, next) => {
+    if (!req.file) return res.status(400).json({ error: UPLOAD_ERROR });
+    let url;
+    try { url = await saveUpload(req.file); } catch (e) { return next(e); }
+    db.prepare('UPDATE users SET avatar_url = ? WHERE id = ?').run(url, req.user.id);
     res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id)) });
   });
 
