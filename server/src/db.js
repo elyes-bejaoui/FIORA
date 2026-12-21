@@ -31,6 +31,8 @@ export function openDb() {
   if (REMOTE_DB_URL) {
     const db = new Database(REMOTE_DB_URL, { authToken: process.env.TURSO_AUTH_TOKEN });
     try { db.exec('PRAGMA foreign_keys = ON'); } catch {}
+    db.transaction = (fn) => (...args) => fn(...args);
+
     return db;
   }
   const db = new Database(DB_PATH);
