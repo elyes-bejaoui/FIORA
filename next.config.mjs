@@ -6,7 +6,7 @@ export default {
   serverExternalPackages: ['libsql'],
   // Lus au démarrage par prepareDb() : à envoyer avec le site sur Vercel.
   outputFileTracingIncludes: { '/**': ['./server/src/**'] },
-  outputFileTracingExcludes: { '/**': ['./server/data/**', './server/uploads/**', './server/.env', './client/**', './public/**', './docs/**'] },
+  outputFileTracingExcludes: { '/**': ['./server/data/**', './server/uploads/**', './server/.env'] },
   // En développement : ouvrir le site depuis le téléphone (même Wi-Fi).
   allowedDevOrigins: ['192.168.*.*', '10.*.*.*'],
   headers: async () => [{
