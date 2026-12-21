@@ -72,6 +72,8 @@ CREATE TABLE IF NOT EXISTS pots (
   color           TEXT    NOT NULL DEFAULT '#c2673f',   -- couleur principale (aperçu)
   accent          TEXT    DEFAULT '#ffffff',            -- couleur du motif
   pattern         TEXT    DEFAULT 'none',               -- none | stripes | dots | waves | zigzag
+  shape           TEXT    NOT NULL DEFAULT 'cone',      -- forme du pot (aperçu 3D)
+  best_for        TEXT,
   has_drainage    INTEGER NOT NULL DEFAULT 1,
   image_url       TEXT,
   in_shop         INTEGER NOT NULL DEFAULT 1,

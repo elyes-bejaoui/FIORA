@@ -1,5 +1,5 @@
-import { Router } from 'express';
-import { upload } from '../uploads.js';
+import { Router } from '../http.js';
+import { receiveImage, saveUpload, UPLOAD_ERROR } from '../uploads.js';
 import crypto from 'node:crypto';
 import financeRoutes from './finance.js';
 import facebookRoutes from './facebook.js';
@@ -8,6 +8,7 @@ import { sendMail, readyEmail, mailConfigured } from '../mailer.js';
 import { requireAdmin, publicUser } from '../auth.js';
 import { refreshPhotos } from '../photos.js';
 import { getSettings } from '../db.js';
+import { asyncRoute } from '../util.js';
 import { buildCombinations, realCost } from '../pricing.js';
 import { loadContext, listPacks, syncStock, lowStock, extraSettings } from '../orders.js';
 import { PLANT_COLS, POT_COLS } from '../seed.js';
@@ -165,13 +166,13 @@ export default function adminRoutes(db) {
   });
 
   /** Recherche des photos réelles sur Wikipédia. */
-  r.post('/refresh-photos', async (req, res) => {
+  r.post('/refresh-photos', asyncRoute(async (req, res) => {
     try {
       res.json(await refreshPhotos(db, { force: !!req.body?.force }));
     } catch (e) {
       res.status(502).json({ error: 'Impossible de joindre Wikipédia : ' + e.message });
     }
-  });
+  }));
 
   // ------------------------------- Comptes -------------------------------
   const userStats = `
@@ -226,14 +227,15 @@ export default function adminRoutes(db) {
   // ------------------------------ Réglages ------------------------------
   r.put('/settings', (req, res) => {
     const allowed = ['substrate_cost', 'overhead_pct', 'markup', 'labor_cost', 'packaging_cost', 'currency', 'shop_name', 'gift_price', 'gift_cost', 'low_stock', 'public_url', 'facebook_url', 'instagram_url', 'cash_start', 'b2b_price_essentiel', 'b2b_price_confort', 'b2b_price_premium', 'b2b_zone'];
-    const stmt = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
-    for (const k of allowed) {
-      if (req.body?.[k] === undefined) continue;
+    const keys = allowed.filter((k) => req.body?.[k] !== undefined);
+    // On vérifie tout avant d'enregistrer quoi que ce soit.
+    for (const k of keys) {
       if (['substrate_cost', 'overhead_pct', 'markup', 'labor_cost', 'packaging_cost', 'gift_price', 'gift_cost', 'low_stock', 'cash_start'].includes(k) && !(Number(req.body[k]) >= 0)) {
         return res.status(400).json({ error: `Valeur invalide pour ${k}` });
       }
-      stmt.run(k, String(req.body[k]).slice(0, 300));
     }
+    const stmt = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
+    for (const k of keys) stmt.run(k, String(req.body[k]).slice(0, 300));
     res.json({ ...getSettings(db), ...extraSettings(db), ...b2bSettings(db) });
   });
 
@@ -270,11 +272,11 @@ export default function adminRoutes(db) {
     }
   }
 
-  r.post('/orders/:id/notify-ready', async (req, res) => {
+  r.post('/orders/:id/notify-ready', asyncRoute(async (req, res) => {
     res.json({ mail: await notifyReady(Number(req.params.id), req) });
-  });
+  }));
 
-  r.post('/mail/test', async (req, res) => {
+  r.post('/mail/test', asyncRoute(async (req, res) => {
     const to = String(req.body?.to || req.user.email);
     try {
       await sendMail({ to, subject: 'Test FIORA ✓', text: 'L’envoi d’emails de FIORA fonctionne 🌿', html: '<p>L’envoi d’emails de <strong>FIORA</strong> fonctionne 🌿</p>' });
@@ -282,9 +284,9 @@ export default function adminRoutes(db) {
     } catch (e) {
       res.status(502).json({ error: e.message });
     }
-  });
+  }));
 
-  r.patch('/orders/:id', async (req, res) => {
+  r.patch('/orders/:id', asyncRoute(async (req, res) => {
     const { status, payment_status } = req.body ?? {};
     const before = db.prepare('SELECT status, ready_mail_at FROM orders WHERE id = ?').get(req.params.id);
     if (!before) return res.status(404).json({ error: 'Commande introuvable' });
@@ -301,7 +303,7 @@ export default function adminRoutes(db) {
       db.prepare('UPDATE orders SET payment_status = ? WHERE id = ?').run(payment_status, req.params.id);
     }
     res.json({ ok: true, low_stock: lowStock(db), mail });
-  });
+  }));
 
   /**
    * Vente directe déjà faite (en main propre, Facebook, connaissance…).
@@ -511,10 +513,10 @@ export default function adminRoutes(db) {
   });
 
   // ------------------------------- Photos -------------------------------
-  r.post('/upload', upload.single('image'), (req, res) => {
-    if (!req.file) return res.status(400).json({ error: 'Image manquante (jpg, png, webp, max 6 Mo)' });
-    res.status(201).json({ url: `/uploads/${req.file.filename}` });
-  });
+  r.post('/upload', receiveImage(), asyncRoute(async (req, res, next) => {
+    if (!req.file) return res.status(400).json({ error: UPLOAD_ERROR });
+    try { res.status(201).json({ url: await saveUpload(req.file) }); } catch (e) { next(e); }
+  }));
 
   return r;
 }

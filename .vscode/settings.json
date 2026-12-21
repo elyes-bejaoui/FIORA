@@ -2,5 +2,5 @@
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "files.associations": { "*.db": "sqlite-viewer" },
-  "search.exclude": { "**/node_modules": true, "**/dist": true }
+  "search.exclude": { "**/node_modules": true, "**/.next": true }
 }

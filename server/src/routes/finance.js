@@ -4,7 +4,7 @@
 // - Résultat net = argent encaissé − dépenses (sur la période).
 // - Caisse = capital de départ + tout l'argent encaissé − toutes les dépenses.
 // =====================================================================
-import { Router } from 'express';
+import { Router } from '../http.js';
 
 export const EXPENSE_CATEGORIES = ['plantes', 'pots', 'terreau', 'marbre', 'decoration', 'transport', 'emballage', 'publicite', 'autre'];
 const r2 = (n) => Math.round((n || 0) * 100) / 100;

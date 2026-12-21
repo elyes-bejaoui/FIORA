@@ -1,6 +1,4 @@
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { openDb, DB_PATH, DEFAULT_SETTINGS } from './db.js';
+import { DEFAULT_SETTINGS } from './db.js';
 import * as data from './seed-data.js';
 import { plantExtras, potCategories, newPlants } from './seed-data-v2.js';
 
@@ -49,6 +47,7 @@ export function seedIfEmpty(db) {
       row.has_drainage = p.has_drainage ?? 1;
       row.category = potCategories[p.name] ?? 'naturel';
       row.in_shop = p.in_shop ?? 1;
+      row.shape = p.shape ?? 'cone';
       potIds[p.name] = insertPot.run(row).lastInsertRowid;
     }
     for (const [plant, pot, price, label, featured] of data.compositions) {
@@ -59,16 +58,4 @@ export function seedIfEmpty(db) {
     insertSetting.run('data_version', '2');
   })();
   return true;
-}
-
-// Exécution en ligne de commande : `npm run seed` ou `npm run reset`
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  if (process.argv.includes('--reset')) {
-    for (const f of [DB_PATH, DB_PATH + '-wal', DB_PATH + '-shm']) fs.rmSync(f, { force: true });
-    console.log('🗑️  Ancienne base supprimée.');
-  }
-  const db = openDb();
-  const added = seedIfEmpty(db);
-  console.log(added ? '🌱 Base FIORA remplie avec les données de départ.' : 'ℹ️  La base contient déjà des données (utilise `npm run reset-db` pour repartir de zéro).');
-  db.close();
 }
