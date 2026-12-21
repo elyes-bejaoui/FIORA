@@ -15,11 +15,9 @@ Object.assign(process.env, {
   GOOGLE_CLIENT_ID: 'google-test', FLOUCI_PUBLIC_KEY: 'x', FLOUCI_PRIVATE_KEY: 'x', PUBLIC_URL: 'http://fiora.test',
 });
 
-const realFetch = globalThis.fetch;
 let outside = []; // appels vers Internet, tous simulés
 globalThis.fetch = async (url, opts) => {
   url = String(url);
-  if (url.startsWith(base)) return realFetch(url, opts);
   outside.push(url);
   if (url.includes('oauth2.googleapis.com')) {
     const email = decodeURIComponent(url.split('id_token=')[1]);
@@ -30,20 +28,20 @@ globalThis.fetch = async (url, opts) => {
   throw new Error('Internet coupé pendant les tests');
 };
 
-const { createApp } = await import('../src/app.js');
-const { app, db } = createApp(new Database(':memory:'));
-const server = app.listen(0);
-const base = `http://127.0.0.1:${server.address().port}`;
+const { createApi, prepareDb } = await import('../src/app.js');
+const { serveUpload } = await import('../src/uploads.js');
+const db = prepareDb(new Database(':memory:'));
+const api = createApi(db);
 let crashed = null;
 process.on('unhandledRejection', (e) => { crashed = e; });
 
 async function call(method, url, { body, token } = {}) {
   const form = body instanceof FormData;
-  const res = await fetch(base + url, {
-    method, redirect: 'manual',
+  const res = url.startsWith('/uploads/') ? serveUpload(url.slice(9)) : await api(new Request(`http://fiora.test${url}`, {
+    method,
     headers: { ...(body && !form && { 'Content-Type': 'application/json' }), ...(token && { Authorization: `Bearer ${token}` }) },
     body: form ? body : body && JSON.stringify(body),
-  });
+  }));
   const raw = await res.text();
   let data = raw;
   try { data = JSON.parse(raw); } catch {}
@@ -65,7 +63,6 @@ test.before(async () => {
   combo = (await call('GET', '/api/catalog')).data.combos[0];
 });
 test.after(() => {
-  server.close();
   db.close();
   fs.rmSync(dir, { recursive: true, force: true });
 });
@@ -169,4 +166,23 @@ test('S9 : réglages enregistrés en entier ou pas du tout, inscriptions limité
   let last;
   for (let i = 0; i < 11; i++) last = await register(`spam${i}@test.tn`);
   assert.equal(last.status, 429);
+});
+
+test('les demandes mal formées sont refusées sans erreur serveur', async () => {
+  const json = async (raw) => (await api(new Request('http://fiora.test/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: raw }))).status;
+  assert.equal(await json('{cassé'), 400);
+  assert.equal(await json('null'), 400);
+  assert.equal(await json(`"${'x'.repeat(1024 * 1024)}"`), 413);
+  assert.equal((await call('GET', '/api/dictionary/%E0%A4%A')).status, 400);
+  assert.equal((await call('GET', '/api/nimporte')).status, 404);
+  assert.equal((await call('GET', '/api/admin/nimporte')).status, 401);
+  assert.equal((await call('POST', '/api/catalog')).status, 404);
+});
+
+test('photos : trop lourdes, d’un autre type ou hors du dossier, elles sont refusées', async () => {
+  const send = (blob) => { const body = new FormData(); body.append('image', blob, 'a.png'); return call('POST', '/api/reviews/upload', { token: client.token, body }); };
+  assert.equal((await send(new Blob(['x'], { type: 'text/html' }))).status, 400);
+  assert.equal((await send(new Blob([new Uint8Array(7 * 1024 * 1024)], { type: 'image/png' }))).status, 400);
+  assert.equal((await send(new Blob(['x'], { type: 'image/png' }))).status, 201);
+  for (const name of ['../fiora.db', '..%5Cfiora.db', '../vide.png', 'absente.png']) assert.equal(serveUpload(name).status, 404, name);
 });

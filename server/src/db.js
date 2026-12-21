@@ -1,9 +1,11 @@
+import './env.js';
 import Database from 'libsql';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Next.js regroupe le code dans .next : les chemins partent du dossier du projet, pas de ce fichier.
+const SERVER_DIR = path.join(process.cwd(), 'server');
+export const SRC_DIR = path.join(SERVER_DIR, 'src');
 
 // Sur Vercel, seul /tmp est inscriptible (et il est vidé souvent) : la vraie base est sur Turso.
 export const IS_VERCEL = !!process.env.VERCEL;
@@ -11,10 +13,10 @@ export const IS_VERCEL = !!process.env.VERCEL;
 export const TEST_DIR = process.env.FIORA_DATA_DIR || '';
 if (TEST_DIR && IS_VERCEL) throw new Error('FIORA_DATA_DIR est réservé aux tests : à retirer des variables Vercel');
 export const REMOTE_DB_URL = TEST_DIR ? '' : process.env.TURSO_DATABASE_URL || '';
-export const DATA_DIR = TEST_DIR || (IS_VERCEL ? '/tmp/fiora-data' : path.resolve(__dirname, '../data'));
-export const UPLOAD_DIR = TEST_DIR ? path.join(TEST_DIR, 'uploads') : IS_VERCEL ? '/tmp/fiora-uploads' : path.resolve(__dirname, '../uploads');
+export const DATA_DIR = TEST_DIR || (IS_VERCEL ? '/tmp/fiora-data' : path.join(SERVER_DIR, 'data'));
+export const UPLOAD_DIR = TEST_DIR ? path.join(TEST_DIR, 'uploads') : IS_VERCEL ? '/tmp/fiora-uploads' : path.join(SERVER_DIR, 'uploads');
 export const DB_PATH = path.join(DATA_DIR, 'fiora.db');
-export const SCHEMA_PATH = path.join(__dirname, 'schema.sql');
+export const SCHEMA_PATH = path.join(SRC_DIR, 'schema.sql');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });

@@ -21,8 +21,8 @@ Application web **et mobile** (installable sur téléphone) avec 3 parties :
 
 ## Technologies
 
-- **Frontend** : React 18 + Vite (dossier `client/`) — PWA installable sur Android et iPhone
-- **Backend** : Node.js + Express (dossier `server/`)
+- **Next.js 16** (App Router) : les pages (`src/app/`) et l'API (`src/app/api/`) dans un seul projet, un seul serveur. PWA installable sur Android et iPhone
+- **Logique de la boutique** (prix, commandes, comptes) : dossier `server/`, appelé par l'API
 - **Base de données** : SQLite (fichier `server/data/fiora.db`, créé automatiquement)
 
 ## Démarrer dans VS Code
@@ -42,7 +42,7 @@ npm install
 npm run dev
 ```
 
-6. Ouvre **http://localhost:5173** dans ton navigateur.
+6. Ouvre **http://localhost:4000** dans ton navigateur.
 
 La base de données se remplit toute seule au premier lancement avec ton stock du 10/11/2026 (13 plantes, 5 pots, tes prix de vente fixés).
 
@@ -53,7 +53,7 @@ La base de données se remplit toute seule au premier lancement avec ton stock d
 1. Va sur https://console.cloud.google.com/ → crée un projet « FIORA ».
 2. *API et services → Écran de consentement OAuth* : type **Externe**, nom « FIORA », ton email.
 3. *API et services → Identifiants → Créer des identifiants → ID client OAuth* → type **Application Web**.
-4. *Origines JavaScript autorisées* : ajoute `http://localhost`, `http://localhost:5173` et `http://localhost:4000` (plus tard, l'adresse https de ton site en ligne).
+4. *Origines JavaScript autorisées* : ajoute `http://localhost` et `http://localhost:4000` (plus tard, l'adresse https de ton site en ligne).
 5. Copie l'**ID client** (il finit par `.apps.googleusercontent.com`) dans `server/.env` :
    ```
    GOOGLE_CLIENT_ID=123456-xxxx.apps.googleusercontent.com
@@ -121,7 +121,7 @@ Instagram : la publication directe demande un compte Instagram professionnel rel
 ## L'ouvrir sur ton téléphone
 
 - Ton téléphone et ton PC doivent être sur le **même Wi-Fi**.
-- Quand tu lances `npm run dev`, le terminal affiche une adresse **Network** du type `http://192.168.1.25:5173` : ouvre-la sur le téléphone.
+- Quand tu lances `npm run dev`, le terminal affiche une adresse **Network** du type `http://192.168.1.25:4000` : ouvre-la sur le téléphone.
 - Pour l'**installer comme une vraie app** (icône, plein écran, mode hors ligne) : il faut que l'app soit en ligne en **https** (voir « Version de production »). Ensuite, Chrome Android : menu ⋮ → *Installer l'application* ; iPhone Safari : Partager → *Sur l'écran d'accueil*. Sur le Wi-Fi local (http), « Ajouter à l'écran d'accueil » crée seulement un raccourci.
 
 ## Version de production (une seule adresse)
@@ -130,13 +130,13 @@ Instagram : la publication directe demande un compte Instagram professionnel rel
 npm start
 ```
 
-Compile l'interface et lance le serveur sur **http://localhost:4000** (interface + API ensemble). C'est cette version qu'on met en ligne (Render, Railway, un VPS…) pour que les clients y accèdent avec un vrai lien.
+Compile le site et le lance sur **http://localhost:4000**. Pour le mettre en ligne : voir `DEPLOIEMENT.md` (Vercel). Sur un autre hébergeur (Render, Railway, VPS) : `npm run build` puis `npx next start`, qui prend le port donné par l'hébergeur.
 
 ## Commandes utiles
 
 | Commande | Effet |
 |---|---|
-| `npm run dev` | Lance le serveur (port 4000) et l'interface (port 5173) |
+| `npm run dev` | Lance le site en développement sur le port 4000 |
 | `npm start` | Version production sur le port 4000 |
 | `npm test` | Vérifie l'API sur une base temporaire (ta base n'est pas touchée) |
 | `npm run reset-db` | ⚠️ Efface la base et la recrée avec les données de départ |
@@ -157,22 +157,26 @@ Les 3 paramètres (1,5 DT, 10 %, ×1,6) se changent dans **Coûts → Réglages*
 
 ```
 fiora/
-├── package.json            ← lance tout (npm run dev)
-├── server/
-│   ├── .env.example        ← PIN + WhatsApp
-│   ├── src/
-│   │   ├── index.js        ← serveur Express
-│   │   ├── schema.sql      ← tables : plants, pots, compositions, settings, orders
-│   │   ├── seed-data.js    ← ton stock + fiches d'entretien (modifiable)
-│   │   ├── pricing.js      ← calcul des coûts et des prix
-│   │   └── routes/         ← API publique et API admin
-│   ├── data/fiora.db       ← la base SQLite (créée au lancement)
-│   └── uploads/            ← photos envoyées depuis l'app
-└── client/
-    ├── public/             ← icônes, manifest, service worker (app mobile)
-    └── src/
-        ├── pages/          ← Composer, Costs, Dictionary, PlantCare
-        └── components/     ← aperçu pot + plante, formulaires, fenêtres
+├── package.json            ← commandes (npm run dev)
+├── next.config.mjs         ← réglages Next.js
+├── public/                 ← images, icônes, manifest, service worker (app mobile)
+├── src/
+│   ├── app/                ← une adresse = un dossier (boutique/, c/[plantId]/[potId]/, api/…)
+│   ├── views/              ← contenu des pages : Composer, Costs, Dictionary, PlantCare…
+│   ├── components/         ← aperçu pot + plante, formulaires, fenêtres
+│   ├── Shell.jsx           ← en-tête et barre du bas, communs à toutes les pages
+│   └── router.jsx          ← liens et navigation
+└── server/
+    ├── .env.example        ← réglages à copier dans server/.env
+    ├── src/
+    │   ├── app.js          ← assemble l'API, prépare la base
+    │   ├── http.js         ← relie les routes à Next.js
+    │   ├── schema.sql      ← tables : plants, pots, compositions, settings, orders
+    │   ├── seed-data.js    ← ton stock + fiches d'entretien (modifiable)
+    │   ├── pricing.js      ← calcul des coûts et des prix
+    │   └── routes/         ← API publique et API admin
+    ├── data/fiora.db       ← la base SQLite (créée au lancement)
+    └── uploads/            ← photos envoyées depuis l'app
 ```
 
 ## API

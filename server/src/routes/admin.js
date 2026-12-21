@@ -1,5 +1,5 @@
-import { Router } from 'express';
-import { upload, saveUpload, UPLOAD_ERROR } from '../uploads.js';
+import { Router } from '../http.js';
+import { receiveImage, saveUpload, UPLOAD_ERROR } from '../uploads.js';
 import crypto from 'node:crypto';
 import financeRoutes from './finance.js';
 import facebookRoutes from './facebook.js';
@@ -513,7 +513,7 @@ export default function adminRoutes(db) {
   });
 
   // ------------------------------- Photos -------------------------------
-  r.post('/upload', upload.single('image'), asyncRoute(async (req, res, next) => {
+  r.post('/upload', receiveImage(), asyncRoute(async (req, res, next) => {
     if (!req.file) return res.status(400).json({ error: UPLOAD_ERROR });
     try { res.status(201).json({ url: await saveUpload(req.file) }); } catch (e) { next(e); }
   }));

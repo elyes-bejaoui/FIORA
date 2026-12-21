@@ -3,9 +3,9 @@
 // Aucune dépendance externe : scrypt (Node) pour les mots de passe,
 // vérification du jeton Google via l'API officielle tokeninfo.
 // =====================================================================
-import { Router } from 'express';
+import { Router } from './http.js';
 import crypto from 'node:crypto';
-import { upload, saveUpload, UPLOAD_ERROR } from './uploads.js';
+import { receiveImage, saveUpload, UPLOAD_ERROR } from './uploads.js';
 import { publicOrder } from './orders.js';
 import { asyncRoute } from './util.js';
 
@@ -202,7 +202,7 @@ export function authRoutes(db) {
   });
 
   /** Photo de profil */
-  r.post('/avatar', requireUser, upload.single('image'), asyncRoute(async (req, res, next) => {
+  r.post('/avatar', requireUser, receiveImage(), asyncRoute(async (req, res, next) => {
     if (!req.file) return res.status(400).json({ error: UPLOAD_ERROR });
     let url;
     try { url = await saveUpload(req.file); } catch (e) { return next(e); }

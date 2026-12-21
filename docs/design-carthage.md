@@ -3,7 +3,7 @@
 État : **validée le 2026-12-20**. Appliquée partie par partie (voir la fin du document).
 
 - Page d'exemple : `docs/design-carthage.html` (à ouvrir dans un navigateur ; boutons « Mode sombre » et « العربية » en haut)
-- Variables CSS et motifs : `client/src/carthage.css`
+- Variables CSS et motifs : `src/carthage.css`
 
 ## L'idée
 

@@ -1,5 +1,7 @@
 node_modules/
-client/dist/
+client/
+.next/
+next-env.d.ts
 server/data/
 server/uploads/
 server/.env

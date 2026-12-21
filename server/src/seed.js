@@ -1,6 +1,4 @@
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { openDb, readSchema, DB_PATH, DEFAULT_SETTINGS, REMOTE_DB_URL } from './db.js';
+import { DEFAULT_SETTINGS } from './db.js';
 import * as data from './seed-data.js';
 import { plantExtras, potCategories, newPlants } from './seed-data-v2.js';
 
@@ -60,21 +58,4 @@ export function seedIfEmpty(db) {
     insertSetting.run('data_version', '2');
   })();
   return true;
-}
-
-// Exécution en ligne de commande : `npm run seed` ou `npm run reset`
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  if (process.argv.includes('--reset')) {
-    if (REMOTE_DB_URL) {
-      console.error('⛔ Refusé : TURSO_DATABASE_URL est défini, la base en ligne ne sera pas effacée.');
-      process.exit(1);
-    }
-    for (const f of [DB_PATH, DB_PATH + '-wal', DB_PATH + '-shm']) fs.rmSync(f, { force: true });
-    console.log('🗑️  Ancienne base supprimée.');
-  }
-  const db = openDb();
-  db.exec(readSchema());
-  const added = seedIfEmpty(db);
-  console.log(added ? '🌱 Base FIORA remplie avec les données de départ.' : 'ℹ️  La base contient déjà des données (utilise `npm run reset-db` pour repartir de zéro).');
-  db.close();
 }

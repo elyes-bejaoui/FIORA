@@ -1,10 +1,10 @@
-import { Router } from 'express';
+import { Router } from '../http.js';
 import crypto from 'node:crypto';
 import { advisePots, POT_CATEGORY_LABELS } from '../pricing.js';
 import { loadContext, listPacks, priceOrder, extraSettings, publicLines, publicOrder } from '../orders.js';
 import { paymentMethods, createPayment, verifyPayment } from '../payments.js';
 import { requireUser } from '../auth.js';
-import { upload, saveUpload, UPLOAD_ERROR, isUploadUrl } from '../uploads.js';
+import { receiveImage, saveUpload, UPLOAD_ERROR, isUploadUrl } from '../uploads.js';
 import { asyncRoute, text } from '../util.js';
 
 // Champs jamais envoyés au client (prix d'achat = confidentiel).
@@ -188,7 +188,7 @@ export default function publicRoutes(db) {
     res.status(201).json({ id, status: 'en_attente' });
   });
 
-  r.post('/reviews/upload', requireUser, upload.single('image'), asyncRoute(async (req, res, next) => {
+  r.post('/reviews/upload', requireUser, receiveImage(), asyncRoute(async (req, res, next) => {
     if (!req.file) return res.status(400).json({ error: UPLOAD_ERROR });
     try { res.status(201).json({ url: await saveUpload(req.file) }); } catch (e) { next(e); }
   }));

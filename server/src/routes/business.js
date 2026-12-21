@@ -2,7 +2,7 @@
 // 1) Demandes de plantes absentes de la boutique (« La demander à FIORA »)
 // 2) Offre entreprises : demandes de devis des bureaux, cafés, restaurants…
 // =====================================================================
-import { Router } from 'express';
+import { Router } from '../http.js';
 import { asyncRoute } from '../util.js';
 import { sendMail, mailConfigured } from '../mailer.js';
 

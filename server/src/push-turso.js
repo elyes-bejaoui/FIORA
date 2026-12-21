@@ -1,11 +1,10 @@
 // =====================================================================
 // Copie ta base locale (server/data/fiora.db) vers ta base Turso en ligne.
-// À lancer UNE FOIS avant la mise en ligne :  npm run push-turso -w server
+// À lancer UNE FOIS avant la mise en ligne :  npm run push-turso
 // Il faut TURSO_DATABASE_URL et TURSO_AUTH_TOKEN dans server/.env.
 // Par sécurité, refuse d'écraser une base en ligne qui contient déjà des plantes
 // (ajoute --force pour la remplacer complètement).
 // =====================================================================
-import 'dotenv/config';
 import Database from 'libsql';
 import fs from 'node:fs';
 import { DB_PATH, TEST_DIR } from './db.js';

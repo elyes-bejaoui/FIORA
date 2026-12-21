@@ -1,15 +1,15 @@
 # Mettre FIORA en ligne (Vercel + Turso + Vercel Blob)
 
-- **Vercel** : héberge le site et l'API (`api/index.js`).
+- **Vercel** : héberge le site et l'API (un seul projet Next.js).
 - **Turso** : la base de données en ligne (SQLite, même contenu que `server/data/fiora.db`).
 - **Vercel Blob** : les photos envoyées depuis le site (avis, avatars, photos admin).
-- Les photos déjà présentes dans `server/uploads/` sont copiées dans `client/public/uploads/`.
+- Les photos déjà présentes dans `server/uploads/` sont copiées dans `public/uploads/`.
 
 Sur ton PC, rien ne change : sans `TURSO_DATABASE_URL`, le site utilise `server/data/fiora.db`.
 
 ## 1. Sur ton PC
 ```bash
-npm install          # installe libsql (remplace better-sqlite3) et met à jour package-lock.json
+npm install          # installe Next.js et les autres bibliothèques
 npm run dev          # vérifie que tout marche comme avant
 ```
 
@@ -21,7 +21,7 @@ npm run dev          # vérifie que tout marche comme avant
    TURSO_DATABASE_URL=libsql://...
    TURSO_AUTH_TOKEN=...
    ```
-4. Copie ta base : `npm run push-turso -w server`
+4. Copie ta base : `npm run push-turso`
 5. **Retire ces deux lignes de `server/.env`** (sinon ton PC travaillerait sur la base en ligne).
 
 ## 3. Envoyer le code sur GitHub
@@ -31,8 +31,8 @@ git add -A && git commit -m "Déploiement Vercel + Turso" && git push
 
 ## 4. Créer le projet Vercel
 1. https://vercel.com → Add New → Project → importe le dépôt `FIORA`.
-2. Framework : **Other** (les réglages sont dans `vercel.json`).
-3. **Environment Variables** : copie toutes les lignes de `server/.env` (sauf `PORT`),
+2. Framework : **Next.js** (déjà indiqué dans `vercel.json`).
+3. **Environment Variables** : copie toutes les lignes de `server/.env`,
    plus `TURSO_DATABASE_URL` et `TURSO_AUTH_TOKEN`. Coche **uniquement « Production »** pour toutes :
    sinon, les versions d'essai de Vercel écriraient dans ta vraie base.
 4. Deploy.

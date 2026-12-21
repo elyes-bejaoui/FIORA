@@ -1,0 +1,142 @@
+/* =====================================================================
+   FIORA, charte « Carthage » : toutes les valeurs de design sont ici.
+   Explications et règles d'usage : docs/design-carthage.md
+   Chargé par src/app/layout.jsx avant styles.css.
+   ===================================================================== */
+:root {
+  /* Couleurs de base */
+  --bleu: #175796;          /* portes de Sidi Bou Saïd : actions, liens */
+  --bleu-nuit: #0f2f52;     /* mer au soir : titres, pied de page */
+  --bleu-voile: #e6eff7;
+  --chaux: #fcfdfb;         /* murs blanchis : fond */
+  --sable: #f0e5d0;         /* pierre claire : bandes, encadrements */
+  --terre: #a3461f;         /* poterie : pots, « dernière pièce » */
+  --terre-voile: #f8e7df;
+  --olive: #5c6a2c;         /* olivier : disponible, entretien facile */
+  --olive-voile: #edf1dd;
+  --bougain: #b02469;       /* bougainvillier : favoris, cadeaux, saison */
+  --bougain-voile: #fae5ee;
+  --email-jaune: #e2a634;   /* émail : motifs seulement, jamais du texte */
+  --rouge: #a82a22;         /* toxique, erreur */
+  --rouge-voile: #fae4e1;
+
+  /* Rôles (ce que les composants utilisent) */
+  --fond: var(--chaux);
+  --surface: #ffffff;
+  --bande: var(--sable);
+  --encre: #18283a;
+  --encre-douce: #516173;
+  --titre: var(--bleu-nuit);
+  --trait: #d7dfe6;
+  --trait-fort: #7d8d9d;    /* bord des champs : contraste 3:1 */
+  --action: var(--bleu);
+  --action-survol: #0f4379;
+  --sur-action: #ffffff;
+  --lien: var(--bleu);
+  --focus: #b02469;
+
+  /* Typographie : une seule police web (titres), le texte utilise celle de l'appareil */
+  --police-titre: 'El Messiri', 'Segoe UI', Tahoma, sans-serif;
+  --police-texte: 'Segoe UI', Roboto, -apple-system, 'Noto Sans Arabic', 'Geeza Pro', Tahoma, sans-serif;
+  --t-petit: 0.875rem;
+  --t-texte: 1rem;
+  --t-grand: 1.1875rem;
+  --t-h3: 1.375rem;
+  --t-h2: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  --t-h1: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+
+  /* Espacements */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px;
+  --e-section: clamp(56px, 8vw, 104px);
+
+  /* Rayons : un carreau a des angles presque vifs, seule la porte est ronde */
+  --r-carreau: 3px;
+  --r-champ: 5px;
+  --r-carte: 8px;
+  --r-pastille: 999px;
+
+  /* Ombres : soleil haut, ombre courte et bleutée. Réservées à ce qui flotte. */
+  --ombre-carte: 0 1px 0 rgba(15, 47, 82, 0.06), 0 8px 18px -10px rgba(15, 47, 82, 0.28);
+  --ombre-flottante: 0 2px 0 rgba(15, 47, 82, 0.05), 0 26px 50px -20px rgba(15, 47, 82, 0.45);
+
+  /* Motifs (SVG dans le CSS, aucun fichier à télécharger) */
+  --m-tresse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='40' viewBox='0 0 48 40' %3E%3Cg fill='none'%3E%3Cpath d='M0 2.500h48M0 37.500h48' stroke='%230f2f52' stroke-width='3' stroke-dasharray='3.300 .7'/%3E%3Cpath d='M0 10C10 10 14 30 24 30S38 10 48 10' stroke='%23fcfdfb' stroke-width='9.500'/%3E%3Cpath d='M0 10C10 10 14 30 24 30S38 10 48 10' stroke='%23a3461f' stroke-width='6.400' stroke-dasharray='2.700 .7'/%3E%3Cpath d='M0 30C10 30 14 10 24 10S38 30 48 30' stroke='%23fcfdfb' stroke-width='9.500'/%3E%3Cpath d='M0 30C10 30 14 10 24 10S38 30 48 30' stroke='%23175796' stroke-width='6.400' stroke-dasharray='2.700 .7'/%3E%3Cpath d='M27 10.500C36 13 39 29 48 30' stroke='%23fcfdfb' stroke-width='9.500'/%3E%3Cpath d='M27 10.500C36 13 39 29 48 30' stroke='%23175796' stroke-width='6.400' stroke-dasharray='2.700 .7'/%3E%3Cpath d='M28 13C33 18 37 11 48 10' stroke='none'/%3E%3C/g%3E%3Cg fill='%23e2a634'%3E%3Cpath d='M0 17.500h2.500v5H0zM45.500 17.500H48v5h-2.500zM21.500 17.500h5v5h-5z'/%3E%3C/g%3E%3C/svg%3E");
+  --m-carreau: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' %3E%3Cg fill='%23175796'%3E%3Cpath d='M32 32C22 28 18 22 18 18c4 0 10 4 14 14ZM32 32c10-4 14-10 14-14-4 0-10 4-14 14ZM32 32c10 4 14 10 14 14-4 0-10-4-14-14ZM32 32c-10 4-14 10-14 14 4 0 10-4 14-14Z'/%3E%3C/g%3E%3Cg fill='%235c6a2c'%3E%3Cpath d='M32 29c-4-6-4-14 0-20 4 6 4 14 0 20ZM32 35c-4 6-4 14 0 20 4-6 4-14 0-20ZM29 32c-6-4-14-4-20 0 6 4 14 4 20 0ZM35 32c6-4 14-4 20 0-6 4-14 4-20 0Z'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='3.400' fill='%23e2a634'/%3E%3Cg fill='none' stroke='%23175796' stroke-width='2'%3E%3Ccircle r='13'/%3E%3Ccircle cx='64' r='13'/%3E%3Ccircle cy='64' r='13'/%3E%3Ccircle cx='64' cy='64' r='13'/%3E%3C/g%3E%3Cg fill='%23e2a634'%3E%3Ccircle r='6'/%3E%3Ccircle cx='64' r='6'/%3E%3Ccircle cy='64' r='6'/%3E%3Ccircle cx='64' cy='64' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --m-moucharabieh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' %3E%3Cg fill='none' stroke='%23000' stroke-width='1.500'%3E%3Cpath d='M14 14h20v20H14z'/%3E%3Cpath d='M24 9.860 38.140 24 24 38.140 9.860 24z'/%3E%3Cpath d='M24 0v9.860M24 38.140V48M0 24h9.860M38.140 24H48M0 0l14 14M48 0 34 14M0 48l14-14M48 48 34 34'/%3E%3C/g%3E%3C/svg%3E");
+  --m-tesselles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8' %3E%3Cpath d='M0 4h60' stroke='%23175796' stroke-width='5' stroke-dasharray='5.300 .7 5.300 .7 5.300 18.700' fill='none'/%3E%3Cpath d='M18 4h6' stroke='%23a3461f' stroke-width='5' stroke-dasharray='5.300 .7'/%3E%3Cpath d='M36 4h18' stroke='%23175796' stroke-width='5' stroke-dasharray='5.300 .7'/%3E%3Cpath d='M54 4h6' stroke='%23e2a634' stroke-width='5' stroke-dasharray='5.300 .7'/%3E%3Cpath d='M24 4h12' stroke='%23175796' stroke-width='5' stroke-dasharray='5.300 .7'/%3E%3C/svg%3E");
+  --m-arc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='130' viewBox='0 0 100 130' preserveAspectRatio='none'%3E%3Cpath d='M20 130V70A36 36 0 1 1 80 70V130Z'/%3E%3C/svg%3E");
+  --m-clous: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='130' viewBox='0 0 100 130' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%230f2f52' stroke-linecap='round' stroke-width='1.700'%3E%3Cpath d='M15.500 127V72.200A40.500 40.500 0 1 1 84.500 72.200V127' stroke-dasharray='0 4.300'/%3E%3Cpath d='M4 4h92M4 127V4M96 127V4' stroke-dasharray='0 5.100'/%3E%3C/g%3E%3Cg fill='%230f2f52'%3E%3Cpath id='f' d='M13 9l1.300 2.700L17 13l-2.700 1.300L13 17l-1.300-2.700L9 13l2.700-1.300zM87 9l1.300 2.700L91 13l-2.700 1.300L87 17l-1.300-2.700L83 13l2.700-1.300z'/%3E%3C/g%3E%3C/svg%3E");
+  --m-jasmin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' %3E%3Cpath transform='rotate(0 24 24)' d='M24 23C18 16 19 7 24 3c5 4 6 13 0 20Z'/%3E%3Cpath transform='rotate(72 24 24)' d='M24 23C18 16 19 7 24 3c5 4 6 13 0 20Z'/%3E%3Cpath transform='rotate(144 24 24)' d='M24 23C18 16 19 7 24 3c5 4 6 13 0 20Z'/%3E%3Cpath transform='rotate(216 24 24)' d='M24 23C18 16 19 7 24 3c5 4 6 13 0 20Z'/%3E%3Cpath transform='rotate(288 24 24)' d='M24 23C18 16 19 7 24 3c5 4 6 13 0 20Z'/%3E%3C/svg%3E");
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --fond: #0b1826;
+  --surface: #132538;
+  --bande: #172c42;
+  --encre: #e9eef0;
+  --encre-douce: #a7b6c4;
+  --titre: #f6f3ea;
+  --trait: #2a4058;
+  --trait-fort: #6b839b;
+  --action: #2c72b8;
+  --action-survol: #3a82ca;
+  --lien: #93c3f0;
+  --focus: #f58fbb;
+  --bleu-voile: #1a3553;
+  --terre: #ee9c79;   --terre-voile: #40261c;
+  --olive: #bccb83;   --olive-voile: #293319;
+  --bougain: #f58fbb; --bougain-voile: #431d31;
+  --rouge: #f6a198;   --rouge-voile: #431f1d;
+  --ombre-carte: 0 0 0 1px var(--trait);
+  --ombre-flottante: 0 0 0 1px var(--trait), 0 26px 50px -20px #000;
+  --m-tresse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='40' viewBox='0 0 48 40' %3E%3Cg fill='none'%3E%3Cpath d='M0 2.500h48M0 37.500h48' stroke='%2331506f' stroke-width='3' stroke-dasharray='3.300 .7'/%3E%3Cpath d='M0 10C10 10 14 30 24 30S38 10 48 10' stroke='%230b1826' stroke-width='9.500'/%3E%3Cpath d='M0 10C10 10 14 30 24 30S38 10 48 10' stroke='%23d9754d' stroke-width='6.400' stroke-dasharray='2.700 .7'/%3E%3Cpath d='M0 30C10 30 14 10 24 10S38 30 48 30' stroke='%230b1826' stroke-width='9.500'/%3E%3Cpath d='M0 30C10 30 14 10 24 10S38 30 48 30' stroke='%236aa9e2' stroke-width='6.400' stroke-dasharray='2.700 .7'/%3E%3Cpath d='M27 10.500C36 13 39 29 48 30' stroke='%230b1826' stroke-width='9.500'/%3E%3Cpath d='M27 10.500C36 13 39 29 48 30' stroke='%236aa9e2' stroke-width='6.400' stroke-dasharray='2.700 .7'/%3E%3Cpath d='M28 13C33 18 37 11 48 10' stroke='none'/%3E%3C/g%3E%3Cg fill='%23e2a634'%3E%3Cpath d='M0 17.500h2.500v5H0zM45.500 17.500H48v5h-2.500zM21.500 17.500h5v5h-5z'/%3E%3C/g%3E%3C/svg%3E");
+  --m-carreau: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' %3E%3Cg fill='%236aa9e2'%3E%3Cpath d='M32 32C22 28 18 22 18 18c4 0 10 4 14 14ZM32 32c10-4 14-10 14-14-4 0-10 4-14 14ZM32 32c10 4 14 10 14 14-4 0-10-4-14-14ZM32 32c-10 4-14 10-14 14 4 0 10-4 14-14Z'/%3E%3C/g%3E%3Cg fill='%23a3b36a'%3E%3Cpath d='M32 29c-4-6-4-14 0-20 4 6 4 14 0 20ZM32 35c-4 6-4 14 0 20 4-6 4-14 0-20ZM29 32c-6-4-14-4-20 0 6 4 14 4 20 0ZM35 32c6-4 14-4 20 0-6 4-14 4-20 0Z'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='3.400' fill='%23e2a634'/%3E%3Cg fill='none' stroke='%236aa9e2' stroke-width='2'%3E%3Ccircle r='13'/%3E%3Ccircle cx='64' r='13'/%3E%3Ccircle cy='64' r='13'/%3E%3Ccircle cx='64' cy='64' r='13'/%3E%3C/g%3E%3Cg fill='%23e2a634'%3E%3Ccircle r='6'/%3E%3Ccircle cx='64' r='6'/%3E%3Ccircle cy='64' r='6'/%3E%3Ccircle cx='64' cy='64' r='6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ------------------------------ Motifs ------------------------------ */
+/* Tresse romaine : deux fois par page au plus (sous l'en-tête d'accueil, avant le pied de page) */
+.m-tresse { height: 40px; background: var(--m-tresse) repeat-x center / 48px 40px; }
+/* Ligne de tesselles : sous la barre de navigation, entre deux parties */
+.m-tesselles { height: 8px; background: var(--m-tesselles) repeat-x center / 60px 8px; }
+/* Carreaux de Nabeul : petites surfaces (bandeau, état vide) */
+.m-carreaux { background: var(--m-carreau) 0 0 / 64px 64px; }
+/* Moucharabieh : fond presque invisible */
+.m-moucharabieh { position: relative; isolation: isolate; }
+.m-moucharabieh::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--action); opacity: 0.07; -webkit-mask: var(--m-moucharabieh) 0 0 / 48px 48px; mask: var(--m-moucharabieh) 0 0 / 48px 48px; }
+/* Coin de carreau : marque un « coup de cœur » sur une carte */
+.m-coin { position: relative; }
+.m-coin::after { content: ''; position: absolute; inset-inline-end: 0; top: 0; width: 64px; height: 64px; background: var(--m-carreau) 0 0 / 64px 64px, var(--surface); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+[dir='rtl'] .m-coin::after { clip-path: polygon(0 0, 100% 0, 0 100%); }
+/* La porte : photo vue par un arc outrepassé, dans une porte cloutée. Une seule par page. */
+.m-porte { position: relative; aspect-ratio: 100 / 130; background: #2b76b9; outline: 12px solid var(--bande); border-radius: 2px; box-shadow: var(--ombre-flottante); }
+.m-porte > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask: var(--m-arc) center / 100% 100%; mask: var(--m-arc) center / 100% 100%; }
+.m-porte::after { content: ''; position: absolute; inset: 0; background: var(--m-clous) center / 100% 100%; pointer-events: none; }
+/* Tesselles de mesure : difficulté, arrosage (1 à 3), mois de saison */
+.m-mesure { display: inline-flex; gap: 3px; }
+.m-mesure i { width: 14px; height: 14px; border-radius: 2px; background: var(--trait); }
+.m-mesure i.on { background: currentColor; }
+
+/* ------------------------------ Verdure ------------------------------
+   Le jardin tunisien à côté du bleu : vert figuier pour les bandes et le
+   pied de page, rameau d'olivier et feuillage en accents. */
+:root {
+  --vert: #2f6b45;          /* feuille de figuier : bandes, liens de jardin */
+  --vert-profond: #173d2a;  /* ombre d'olivier : annonces, pied de page */
+  --vert-voile: #e6f0e8;
+  --vert-tendre: #8dbf8f;
+  --m-rameau: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64' viewBox='0 0 160 64'%3E%3Cpath d='M4 48C50 40 100 30 156 18' stroke='%232f6b45' stroke-width='2.400' fill='none' stroke-linecap='round'/%3E%3Cpath transform='translate(12 45.5) rotate(18)' d='M0 0C9.299999999999999 -5.89 22.32 -4.6499999999999995 31 0C22.32 4.6499999999999995 9.299999999999999 5.89 0 0Z' fill='%235c8a5a'/%3E%3Cpath transform='translate(25 42.9) rotate(-60)' d='M0 0C8.94 -5.662 21.456 -4.47 29.8 0C21.456 4.47 8.94 5.662 0 0Z' fill='%232f6b45'/%3E%3Cpath transform='translate(38 40.3) rotate(18)' d='M0 0C8.58 -5.434 20.592 -4.29 28.6 0C20.592 4.29 8.58 5.434 0 0Z' fill='%235c8a5a'/%3E%3Cpath transform='translate(51 37.7) rotate(-60)' d='M0 0C8.219999999999999 -5.2059999999999995 19.727999999999998 -4.109999999999999 27.4 0C19.727999999999998 4.109999999999999 8.219999999999999 5.2059999999999995 0 0Z' fill='%232f6b45'/%3E%3Cpath transform='translate(64 35.1) rotate(18)' d='M0 0C7.859999999999999 -4.978 18.863999999999997 -3.9299999999999997 26.2 0C18.863999999999997 3.9299999999999997 7.859999999999999 4.978 0 0Z' fill='%235c8a5a'/%3E%3Cpath transform='translate(77 32.5) rotate(-60)' d='M0 0C7.5 -4.75 18 -3.75 25 0C18 3.75 7.5 4.75 0 0Z' fill='%232f6b45'/%3E%3Cpath transform='translate(90 29.9) rotate(18)' d='M0 0C7.14 -4.522 17.136 -3.57 23.8 0C17.136 3.57 7.14 4.522 0 0Z' fill='%235c8a5a'/%3E%3Cpath transform='translate(103 27.3) rotate(-60)' d='M0 0C6.78 -4.2940000000000005 16.272000000000002 -3.39 22.6 0C16.272000000000002 3.39 6.78 4.2940000000000005 0 0Z' fill='%232f6b45'/%3E%3Cpath transform='translate(116 24.7) rotate(18)' d='M0 0C6.419999999999999 -4.066 15.407999999999998 -3.2099999999999995 21.4 0C15.407999999999998 3.2099999999999995 6.419999999999999 4.066 0 0Z' fill='%235c8a5a'/%3E%3Cpath transform='translate(129 22.099999999999998) rotate(-60)' d='M0 0C6.0600000000000005 -3.8380000000000005 14.544000000000002 -3.0300000000000002 20.200000000000003 0C14.544000000000002 3.0300000000000002 6.0600000000000005 3.8380000000000005 0 0Z' fill='%232f6b45'/%3E%3Cpath transform='translate(142 19.5) rotate(18)' d='M0 0C5.7 -3.61 13.68 -2.85 19 0C13.68 2.85 5.7 3.61 0 0Z' fill='%235c8a5a'/%3E%3Cpath transform='translate(152 19) rotate(-14)' d='M0 0C6 -3.8 14.399999999999999 -3 20 0C14.399999999999999 3 6 3.8 0 0Z' fill='%232f6b45'/%3E%3Cg fill='%233b4a2a'%3E%3Cellipse cx='76' cy='44' rx='4.200' ry='5.600' transform='rotate(-20 76 44)'/%3E%3Cellipse cx='114' cy='36' rx='4.200' ry='5.600' transform='rotate(-20 114 36)'/%3E%3C/g%3E%3C/svg%3E");
+  --m-feuillage: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cpath transform='translate(14 22) rotate(-30)' d='M0 0C7.8 -4.94 18.72 -3.9 26 0C18.72 3.9 7.8 4.94 0 0Z' fill='%23000'/%3E%3Cpath transform='translate(14 22) rotate(-30)' d='M0 0H22.099999999999998' stroke='%23fff' stroke-width='.9'/%3E%3Cpath transform='translate(58 10) rotate(40)' d='M0 0C6.6 -4.18 15.84 -3.3 22 0C15.84 3.3 6.6 4.18 0 0Z' fill='%23000'/%3E%3Cpath transform='translate(58 10) rotate(40)' d='M0 0H18.7' stroke='%23fff' stroke-width='.9'/%3E%3Cpath transform='translate(96 30) rotate(-70)' d='M0 0C7.199999999999999 -4.5600000000000005 17.28 -3.5999999999999996 24 0C17.28 3.5999999999999996 7.199999999999999 4.5600000000000005 0 0Z' fill='%23000'/%3E%3Cpath transform='translate(96 30) rotate(-70)' d='M0 0H20.4' stroke='%23fff' stroke-width='.9'/%3E%3Cpath transform='translate(30 70) rotate(20)' d='M0 0C6.6 -4.18 15.84 -3.3 22 0C15.84 3.3 6.6 4.18 0 0Z' fill='%23000'/%3E%3Cpath transform='translate(30 70) rotate(20)' d='M0 0H18.7' stroke='%23fff' stroke-width='.9'/%3E%3Cpath transform='translate(76 60) rotate(-40)' d='M0 0C8.4 -5.32 20.16 -4.2 28 0C20.16 4.2 8.4 5.32 0 0Z' fill='%23000'/%3E%3Cpath transform='translate(76 60) rotate(-40)' d='M0 0H23.8' stroke='%23fff' stroke-width='.9'/%3E%3Cpath transform='translate(104 96) rotate(30)' d='M0 0C6.6 -4.18 15.84 -3.3 22 0C15.84 3.3 6.6 4.18 0 0Z' fill='%23000'/%3E%3Cpath transform='translate(104 96) rotate(30)' d='M0 0H18.7' stroke='%23fff' stroke-width='.9'/%3E%3Cpath transform='translate(50 104) rotate(-80)' d='M0 0C7.199999999999999 -4.5600000000000005 17.28 -3.5999999999999996 24 0C17.28 3.5999999999999996 7.199999999999999 4.5600000000000005 0 0Z' fill='%23000'/%3E%3Cpath transform='translate(50 104) rotate(-80)' d='M0 0H20.4' stroke='%23fff' stroke-width='.9'/%3E%3Cpath transform='translate(8 110) rotate(60)' d='M0 0C6 -3.8 14.399999999999999 -3 20 0C14.399999999999999 3 6 3.8 0 0Z' fill='%23000'/%3E%3Cpath transform='translate(8 110) rotate(60)' d='M0 0H17' stroke='%23fff' stroke-width='.9'/%3E%3C/svg%3E");
+  --m-brin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 30V12' stroke='%232f6b45' stroke-width='2.200' stroke-linecap='round'/%3E%3Cpath transform='translate(16 14) rotate(-90)' d='M0 0C3.375 -4.05 9.45 -3.5100000000000002 13.5 0C9.45 3.5100000000000002 3.375 4.05 0 0Z' fill='%232f6b45'/%3E%3Cpath transform='translate(16 25) rotate(-150)' d='M0 0C3.75 -4.5 10.5 -3.9000000000000004 15 0C10.5 3.9000000000000004 3.75 4.5 0 0Z' fill='%235c8a5a'/%3E%3Cpath transform='translate(16 21) rotate(-30)' d='M0 0C3.75 -4.5 10.5 -3.9000000000000004 15 0C10.5 3.9000000000000004 3.75 4.5 0 0Z' fill='%235c8a5a'/%3E%3C/svg%3E");
+}
+html[data-theme='dark'] {
+  --vert: #8fd0a3;
+  --vert-profond: #0d2618;
+  --vert-voile: #16301f;
+  --vert-tendre: #4f8a5c;
+  --m-rameau: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64' viewBox='0 0 160 64'%3E%3Cpath d='M4 48C50 40 100 30 156 18' stroke='%238fd0a3' stroke-width='2.400' fill='none' stroke-linecap='round'/%3E%3Cpath transform='translate(12 45.5) rotate(18)' d='M0 0C9.299999999999999 -5.89 22.32 -4.6499999999999995 31 0C22.32 4.6499999999999995 9.299999999999999 5.89 0 0Z' fill='%235f9e6e'/%3E%3Cpath transform='translate(25 42.9) rotate(-60)' d='M0 0C8.94 -5.662 21.456 -4.47 29.8 0C21.456 4.47 8.94 5.662 0 0Z' fill='%238fd0a3'/%3E%3Cpath transform='translate(38 40.3) rotate(18)' d='M0 0C8.58 -5.434 20.592 -4.29 28.6 0C20.592 4.29 8.58 5.434 0 0Z' fill='%235f9e6e'/%3E%3Cpath transform='translate(51 37.7) rotate(-60)' d='M0 0C8.219999999999999 -5.2059999999999995 19.727999999999998 -4.109999999999999 27.4 0C19.727999999999998 4.109999999999999 8.219999999999999 5.2059999999999995 0 0Z' fill='%238fd0a3'/%3E%3Cpath transform='translate(64 35.1) rotate(18)' d='M0 0C7.859999999999999 -4.978 18.863999999999997 -3.9299999999999997 26.2 0C18.863999999999997 3.9299999999999997 7.859999999999999 4.978 0 0Z' fill='%235f9e6e'/%3E%3Cpath transform='translate(77 32.5) rotate(-60)' d='M0 0C7.5 -4.75 18 -3.75 25 0C18 3.75 7.5 4.75 0 0Z' fill='%238fd0a3'/%3E%3Cpath transform='translate(90 29.9) rotate(18)' d='M0 0C7.14 -4.522 17.136 -3.57 23.8 0C17.136 3.57 7.14 4.522 0 0Z' fill='%235f9e6e'/%3E%3Cpath transform='translate(103 27.3) rotate(-60)' d='M0 0C6.78 -4.2940000000000005 16.272000000000002 -3.39 22.6 0C16.272000000000002 3.39 6.78 4.2940000000000005 0 0Z' fill='%238fd0a3'/%3E%3Cpath transform='translate(116 24.7) rotate(18)' d='M0 0C6.419999999999999 -4.066 15.407999999999998 -3.2099999999999995 21.4 0C15.407999999999998 3.2099999999999995 6.419999999999999 4.066 0 0Z' fill='%235f9e6e'/%3E%3Cpath transform='translate(129 22.099999999999998) rotate(-60)' d='M0 0C6.0600000000000005 -3.8380000000000005 14.544000000000002 -3.0300000000000002 20.200000000000003 0C14.544000000000002 3.0300000000000002 6.0600000000000005 3.8380000000000005 0 0Z' fill='%238fd0a3'/%3E%3Cpath transform='translate(142 19.5) rotate(18)' d='M0 0C5.7 -3.61 13.68 -2.85 19 0C13.68 2.85 5.7 3.61 0 0Z' fill='%235f9e6e'/%3E%3Cpath transform='translate(152 19) rotate(-14)' d='M0 0C6 -3.8 14.399999999999999 -3 20 0C14.399999999999999 3 6 3.8 0 0Z' fill='%238fd0a3'/%3E%3Cg fill='%23c9d79a'%3E%3Cellipse cx='76' cy='44' rx='4.200' ry='5.600' transform='rotate(-20 76 44)'/%3E%3Cellipse cx='114' cy='36' rx='4.200' ry='5.600' transform='rotate(-20 114 36)'/%3E%3C/g%3E%3C/svg%3E");
+  --m-brin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 30V12' stroke='%238fd0a3' stroke-width='2.200' stroke-linecap='round'/%3E%3Cpath transform='translate(16 14) rotate(-90)' d='M0 0C3.375 -4.05 9.45 -3.5100000000000002 13.5 0C9.45 3.5100000000000002 3.375 4.05 0 0Z' fill='%238fd0a3'/%3E%3Cpath transform='translate(16 25) rotate(-150)' d='M0 0C3.75 -4.5 10.5 -3.9000000000000004 15 0C10.5 3.9000000000000004 3.75 4.5 0 0Z' fill='%235f9e6e'/%3E%3Cpath transform='translate(16 21) rotate(-30)' d='M0 0C3.75 -4.5 10.5 -3.9000000000000004 15 0C10.5 3.9000000000000004 3.75 4.5 0 0Z' fill='%235f9e6e'/%3E%3C/svg%3E");
+}
+/* Feuillage : fond presque invisible, dans la couleur du texte de la zone */
+.m-feuillage { position: relative; isolation: isolate; }
+.m-feuillage::before { content: ''; position: absolute; inset: 0; z-index: -1; background: currentColor; opacity: 0.07; -webkit-mask: var(--m-feuillage) 0 0 / 128px 128px; mask: var(--m-feuillage) 0 0 / 128px 128px; pointer-events: none; }
