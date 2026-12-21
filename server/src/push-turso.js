@@ -32,7 +32,16 @@ const force = process.argv.includes('--force');
 const objects = local
   .prepare("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 ELSE 1 END")
   .all();
-const tables = objects.filter((o) => o.type === 'table');
+// Turso vérifie toujours les liens entre tables : une table passe après celles dont elle dépend (users avant orders).
+const tables = [];
+function add(table) {
+  if (tables.includes(table)) return;
+  for (const { table: parent } of local.prepare(`PRAGMA foreign_key_list("${table.name}")`).all()) {
+    if (parent !== table.name) add(objects.find((o) => o.name === parent));
+  }
+  tables.push(table);
+}
+objects.filter((o) => o.type === 'table').forEach(add);
 
 let existing = 0;
 try { existing = remote.prepare('SELECT COUNT(*) AS n FROM plants').get().n; } catch {}
@@ -41,7 +50,7 @@ if (existing > 0 && !force) {
   process.exit(1);
 }
 
-remote.exec('PRAGMA foreign_keys = OFF');
+remote.exec('PRAGMA foreign_keys = ON');
 for (const t of [...tables].reverse()) remote.exec(`DROP TABLE IF EXISTS "${t.name}"`);
 for (const o of objects) remote.exec(o.sql);
 
@@ -56,7 +65,6 @@ for (const t of tables) {
   }
   console.log(`  ${t.name} : ${rows.length}`);
 }
-remote.exec('PRAGMA foreign_keys = ON');
 // Force la vérification des mises à jour au premier démarrage en ligne
 remote.prepare("DELETE FROM settings WHERE key = 'migrate_hash'").run();
 console.log('✅ Base copiée sur Turso.');
