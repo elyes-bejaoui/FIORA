@@ -1,4 +1,4 @@
-import { t, localize } from './i18n.js';
+import { t, localize, isAr } from './i18n.js';
 
 export const money = (n, currency = 'DT') =>
   `${Number(n || 0).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${currency ? t(currency) : ''}`.trim();
@@ -97,3 +97,8 @@ export const CHANNELS = {
 // Libellés traduits automatiquement en arabe (voir i18n.js)
 [CATEGORIES, GAMMES, SIZES, DIFFICULTY, TOXICITY, POT_CATEGORIES, WATER_NEED, PAYMENT_STATUS, PAYMENT_LABELS, STATUS_LABELS].forEach((o) => localize(o));
 MONTHS.forEach((m, i) => Object.defineProperty(MONTHS, i, { get: () => t(m), enumerable: true }));
+
+/** Jour à Tunis (AAAA-MM-JJ), dans `days` jours : bornes du choix de la date de livraison. */
+export const tunisDay = (days = 0) => new Date(Date.now() + days * 864e5).toLocaleDateString('en-CA', { timeZone: 'Africa/Tunis' });
+/** « samedi 14 février » */
+export const fmtDay = (d, locale = isAr() ? 'ar-TN' : 'fr-FR') => new Date(`${d}T12:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });

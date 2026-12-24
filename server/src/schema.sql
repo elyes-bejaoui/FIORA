@@ -143,6 +143,7 @@ CREATE TABLE IF NOT EXISTS orders (
   status         TEXT NOT NULL DEFAULT 'nouvelle', -- nouvelle | confirmée | livrée | annulée
   gift_wrap      INTEGER NOT NULL DEFAULT 0,
   gift_message   TEXT,
+  delivery_date  TEXT,             -- jour de livraison souhaité par le client (AAAA-MM-JJ)
   payment_method TEXT NOT NULL DEFAULT 'livraison', -- livraison | flouci | konnect | d17
   payment_status TEXT NOT NULL DEFAULT 'a_payer',   -- a_payer | paye | echec
   payment_ref    TEXT,

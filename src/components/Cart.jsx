@@ -7,8 +7,8 @@ import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import Modal from './Modal.jsx';
 import { CompositionImage } from './PotPreview.jsx';
-import { money } from '../utils.js';
-import { readGiftIntent, clearGiftIntent } from '../gifts.js';
+import { money, tunisDay, fmtDay } from '../utils.js';
+import { readGiftIntent, setGiftIntent, clearGiftIntent } from '../gifts.js';
 
 const CART_KEY = 'fiora-cart';
 const read = () => {
@@ -109,12 +109,21 @@ export function CartModal({ data, cart, setQty, clear, onClose }) {
     note: '',
     gift_wrap: !!gift,
     gift_message: gift?.message || '',
+    delivery_date: gift?.date || '',
     payment_method: methods[0].id,
   });
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(null);
   const [error, setError] = useState('');
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+
+  // Cadeau : gardé si le client ferme le panier ou part se connecter
+  const setGift = (patch) => {
+    const next = { ...form, ...patch };
+    setForm(next);
+    if (next.gift_wrap) setGiftIntent(next.gift_message, next.delivery_date);
+    else clearGiftIntent();
+  };
 
   const lines = cart
     .map((x, i) => {
@@ -139,6 +148,7 @@ export function CartModal({ data, cart, setQty, clear, onClose }) {
       `Bonjour FIORA 🌿, je souhaite commander (demande n°${order.id}) :\n` +
       order.items.map((l) => `• ${l.qty} × ${l.plant}${l.type === 'pack' ? '' : ` + ${l.pot}`} — ${l.price} ${data.currency}`).join('\n') +
       (form.gift_wrap ? `\n🎁 Emballage cadeau${form.gift_message ? ` : « ${form.gift_message} »` : ''}` : '') +
+      (form.delivery_date ? `\n📅 Livraison souhaitée : ${fmtDay(form.delivery_date, 'fr-FR')}` : '') +
       `\nTotal : ${order.total} ${data.currency}\nNom : ${form.customer_name}${form.city ? `\nVille : ${form.city}` : ''}`;
     return `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(text)}`;
   };
@@ -169,6 +179,7 @@ export function CartModal({ data, cart, setQty, clear, onClose }) {
     return (
       <Modal title={t("Merci ! 🌿")} onClose={onClose}>
         <p>{t('Ta demande n°{id} ({total}) est bien enregistrée. Nous te contactons rapidement pour convenir du jour et du lieu de remise.', { id: done.id, total: money(done.total, data.currency) })}</p>
+        {form.delivery_date && <p className="notice ok">{t('Livraison souhaitée')} : <strong>{fmtDay(form.delivery_date)}</strong></p>}
         {done.payment_info && <p className="notice">{done.payment_info}</p>}
         <Link className="btn block" to={`/commande/${done.id}?k=${done.key}`} onClick={onClose}>{t("Suivre ma commande")}</Link>
         {wa && (
@@ -211,10 +222,13 @@ export function CartModal({ data, cart, setQty, clear, onClose }) {
           <form onSubmit={submit} className="form">
             <div className="gift-box">
               <label className="toggle">
-                <input type="checkbox" checked={form.gift_wrap} onChange={set('gift_wrap')} /> {t('🎁 Emballage cadeau + petite carte (+{prix})', { prix: money(data.gift_price, data.currency) })}
+                <input type="checkbox" checked={form.gift_wrap} onChange={(e) => setGift({ gift_wrap: e.target.checked })} /> {t('🎁 Emballage cadeau + petite carte (+{prix})', { prix: money(data.gift_price, data.currency) })}
               </label>
               {form.gift_wrap && (
-                <textarea rows={2} maxLength={300} placeholder={t("Message sur la carte (ex. Joyeux anniversaire Sarra !)")} value={form.gift_message} onChange={set('gift_message')} />
+                <>
+                <textarea rows={3} maxLength={300} dir="auto" aria-label={t('Écris ton message')} placeholder={t("Message sur la carte (ex. Joyeux anniversaire Sarra !)")} value={form.gift_message} onChange={(e) => setGift({ gift_message: e.target.value })} />
+                <Link className="small" to="/cadeaux" onClick={onClose}>{t('Besoin d’idées ? Voir des exemples de messages')}</Link>
+                </>
               )}
             </div>
 
@@ -235,7 +249,8 @@ export function CartModal({ data, cart, setQty, clear, onClose }) {
               <input type="email" value={form.email} onChange={set('email')} autoComplete="email" placeholder="exemple@gmail.com" />
             </label>
             <label>{t('Ville / quartier')}<input placeholder={t('La Marsa, Carthage, Ariana…')} value={form.city} onChange={set('city')} /></label>
-            <label>{t('Message')}<textarea rows={2} placeholder={t('Quand souhaites-tu la récupérer ? Précisions…')} value={form.note} onChange={set('note')} /></label>
+            <label>{t('Date de livraison souhaitée (facultatif)')}<input type="date" min={tunisDay(1)} max={tunisDay(365)} value={form.delivery_date} onChange={(e) => setGift({ delivery_date: e.target.value })} /></label>
+            <label>{t('Message pour FIORA')}<textarea rows={2} placeholder={t('Heure, adresse, précisions…')} value={form.note} onChange={set('note')} /></label>
 
             <fieldset className="pay-methods">
               <legend>{t('Paiement')}</legend>

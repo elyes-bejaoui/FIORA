@@ -4,7 +4,7 @@ import { t, pname } from '../i18n.js';
 import { Link, useSearchParams } from '../router.jsx';
 import { useParams } from 'next/navigation';
 import { api } from '../api.js';
-import { money, PAYMENT_STATUS, PAYMENT_LABELS } from '../utils.js';
+import { money, fmtDay, PAYMENT_STATUS, PAYMENT_LABELS } from '../utils.js';
 
 const STEPS = ['nouvelle', 'confirmée', 'en_preparation', 'prete', 'livrée'];
 
@@ -54,6 +54,7 @@ export default function OrderStatus() {
           {o.gift_wrap ? (
             <li><span className="grow">{t('Emballage cadeau')}{o.gift_message ? ` — « ${o.gift_message} »` : ''}</span></li>
           ) : null}
+          {o.delivery_date && <li><span className="grow">{t('Livraison souhaitée')}</span><strong>{fmtDay(o.delivery_date)}</strong></li>}
         </ul>
         <div className="cart-total"><span>{t('Total')}</span><strong>{money(o.total)}</strong></div>
         <p className="small">

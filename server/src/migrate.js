@@ -41,6 +41,7 @@ const COLUMNS = {
     user_id: 'INTEGER REFERENCES users(id) ON DELETE SET NULL',
     gift_wrap: 'INTEGER NOT NULL DEFAULT 0',
     gift_message: 'TEXT',
+    delivery_date: 'TEXT',
     payment_method: "TEXT NOT NULL DEFAULT 'livraison'",
     payment_status: "TEXT NOT NULL DEFAULT 'a_payer'",
     payment_ref: 'TEXT',

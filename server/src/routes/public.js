@@ -5,7 +5,7 @@ import { loadContext, listPacks, priceOrder, extraSettings, publicLines, publicO
 import { paymentMethods, createPayment, verifyPayment } from '../payments.js';
 import { requireUser } from '../auth.js';
 import { receiveImage, saveUpload, UPLOAD_ERROR, isUploadUrl } from '../uploads.js';
-import { asyncRoute, text } from '../util.js';
+import { asyncRoute, text, tunisDay } from '../util.js';
 
 // Champs jamais envoyés au client (prix d'achat = confidentiel).
 const hidePrivate = ({ purchase_price, ...rest }) => rest;
@@ -76,6 +76,12 @@ export default function publicRoutes(db) {
     const method = paymentMethods().find((m) => m.id === payment_method);
     if (!method) return res.status(400).json({ error: 'Moyen de paiement indisponible' });
 
+    const delivery_date = text(req.body?.delivery_date, 10) || null;
+    if (delivery_date) {
+      const real = /^\d{4}-\d\d-\d\d$/.test(delivery_date) && !Number.isNaN(Date.parse(delivery_date)) && new Date(delivery_date).toISOString().startsWith(delivery_date);
+      if (!real || delivery_date < tunisDay(1) || delivery_date > tunisDay(365)) return res.status(400).json({ error: 'Choisis une date de livraison à partir de demain' });
+    }
+
     let priced;
     try {
       priced = priceOrder(db, items, { gift_wrap: !!gift_wrap });
@@ -85,12 +91,12 @@ export default function publicRoutes(db) {
     const key = crypto.randomBytes(12).toString('hex');
     const id = db
       .prepare(
-        `INSERT INTO orders (user_id, customer_name, phone, city, note, items, total, cost_total, gift_wrap, gift_message, payment_method, public_key, email)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
+        `INSERT INTO orders (user_id, customer_name, phone, city, note, items, total, cost_total, gift_wrap, gift_message, delivery_date, payment_method, public_key, email)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
       )
       .run(
         req.user?.id ?? null, customer_name, phone, text(req.body?.city, 100), text(req.body?.note, 500),
-        JSON.stringify(priced.lines), priced.total, priced.cost_total, gift_wrap ? 1 : 0, gift_wrap ? text(req.body?.gift_message, 300) : null, method.id, key, email || null
+        JSON.stringify(priced.lines), priced.total, priced.cost_total, gift_wrap ? 1 : 0, gift_wrap ? text(req.body?.gift_message, 300) : null, delivery_date, method.id, key, email || null
       ).lastInsertRowid;
     const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
 

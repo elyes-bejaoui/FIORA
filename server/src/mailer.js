@@ -46,6 +46,8 @@ export function readyEmail(order, { link } = {}) {
   const lines = items
     .map((l) => `<tr><td style="padding:6px 0">${l.qty} × ${esc(l.plant)}${l.type === 'pack' ? '' : ` <span style="color:#6d746c">— ${esc(l.pot)}</span>`}</td><td style="padding:6px 0;text-align:right">${dt(l.price * l.qty)}</td></tr>`)
     .join('');
+  const day = order.delivery_date ? new Date(`${order.delivery_date}T12:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+  const when = day ? `Tu as demandé la livraison pour le ${day} : nous te contactons très vite pour confirmer.` : 'Elle sera livrée bientôt — nous te contactons très vite pour convenir du jour et de l’heure.';
   const html = `<!doctype html><html><body style="margin:0;background:#f6f1e7;font-family:Arial,Helvetica,sans-serif;color:#1d2a21">
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#f6f1e7;padding:24px 0"><tr><td align="center">
     <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fffdf8;border-radius:18px;overflow:hidden">
@@ -55,7 +57,7 @@ export function readyEmail(order, { link } = {}) {
       </td></tr>
       <tr><td style="padding:28px">
         <h1 style="font-family:Georgia,serif;color:#1f3d2b;font-size:24px;margin:0 0 12px">🌿 ${esc(first)}, ta commande est prête !</h1>
-        <p style="font-size:15px;line-height:1.6;margin:0 0 16px">Bonne nouvelle : ta commande <strong>n°${order.id}</strong> est prête. Elle sera livrée bientôt — nous te contactons très vite pour convenir du jour et de l’heure.</p>
+        <p style="font-size:15px;line-height:1.6;margin:0 0 16px">Bonne nouvelle : ta commande <strong>n°${order.id}</strong> est prête. ${when}</p>
         <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-top:1px solid #e6dfd1;border-bottom:1px solid #e6dfd1;margin:8px 0 12px">${lines}
           ${order.gift_wrap ? `<tr><td style="padding:6px 0">🎁 Emballage cadeau${order.gift_message ? ` — « ${esc(order.gift_message)} »` : ''}</td><td></td></tr>` : ''}
           <tr><td style="padding:8px 0;font-weight:bold">Total</td><td style="padding:8px 0;text-align:right;font-weight:bold;color:#c2673f">${dt(order.total)}</td></tr>
@@ -69,7 +71,7 @@ export function readyEmail(order, { link } = {}) {
   </td></tr></table></body></html>`;
   const text =
     `${first}, ta commande FIORA n°${order.id} est prête !\n` +
-    `Elle sera livrée bientôt : nous te contactons pour convenir du jour et de l'heure.\n\n` +
+    `${when}\n\n` +
     items.map((l) => `- ${l.qty} x ${l.plant}${l.type === 'pack' ? '' : ` (${l.pot})`} : ${dt(l.price * l.qty)}`).join('\n') +
     `\nTotal : ${dt(order.total)}\n` +
     (link ? `\nSuivre ma commande : ${link}\n` : '') +

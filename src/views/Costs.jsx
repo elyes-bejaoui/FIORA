@@ -2,8 +2,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { Link } from '../router.jsx';
-import { money, GAMMES, SIZES, availability, POT_CATEGORIES, PAYMENT_STATUS, PAYMENT_LABELS, MONTHS, siteUrl, STATUS_LABELS, CHANNELS, norm } from '../utils.js';
+import { money, GAMMES, SIZES, availability, POT_CATEGORIES, PAYMENT_STATUS, PAYMENT_LABELS, MONTHS, siteUrl, STATUS_LABELS, CHANNELS, norm, fmtDay } from '../utils.js';
 import ShareButton from '../components/Share.jsx';
+import GiftCardPrint from '../components/GiftCardPrint.jsx';
 import { PackCollage } from './ShareView.jsx';
 import Modal from '../components/Modal.jsx';
 import PotPreview, { CompositionImage, PlantThumb } from '../components/PotPreview.jsx';
@@ -640,6 +641,7 @@ export function OrdersTab({ currency, reload, data }) {
   const [filter, setFilter] = useState('actives');
   const [manual, setManual] = useState(false);
   const [mailMsg, setMailMsg] = useState(null);
+  const [card, setCard] = useState(null); // carte cadeau à imprimer
   const load = () => api.admin.orders().then(setOrders);
   useEffect(() => { load(); }, []);
   if (!orders) return <div className="loading">Chargement…</div>;
@@ -668,6 +670,7 @@ export function OrdersTab({ currency, reload, data }) {
         </div>
         <button className="btn primary" onClick={() => setManual(true)}>+ Enregistrer une vente directe</button>
       </div>
+      {card && <GiftCardPrint key={card.n} message={card.message} onDone={() => setCard(null)} />}
       {manual && <ManualSaleForm data={data} onClose={() => setManual(false)} onSaved={async () => { setManual(false); setFilter('toutes'); await load(); reload(); }} />}
       <div className="filters">
         <select value={filter} onChange={(e) => setFilter(e.target.value)}>
@@ -709,7 +712,9 @@ export function OrdersTab({ currency, reload, data }) {
                   )}
                 </p>
               )}
-              {o.gift_wrap ? <p className="small">🎁 Emballage cadeau{o.gift_message ? ` — carte : « ${o.gift_message} »` : ''}</p> : null}
+              {o.delivery_date && <p><span className="badge warn">📅 À livrer le {fmtDay(o.delivery_date, 'fr-FR')}</span></p>}
+              {o.gift_wrap ? <p className="small gift-line">🎁 Emballage cadeau{o.gift_message ? ` — carte : « ${o.gift_message} »` : ', sans message'}</p> : null}
+              {o.gift_message && <button className="btn small-btn" onClick={() => setCard({ message: o.gift_message, n: Date.now() })}>🖨️ Imprimer la carte</button>}
               {o.note && <p className="small">💬 {o.note}</p>}
               <div className="order-foot">
                 <strong>Total : {money(o.total, currency)}</strong>

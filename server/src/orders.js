@@ -143,9 +143,9 @@ export const publicLines = (lines) => lines.map(({ cost, ...l }) => l);
 
 /** Commande telle que le client peut la voir : seuls ces champs sortent du serveur. */
 export function publicOrder(o) {
-  const { id, customer_name, phone, city, note, total, status, created_at, gift_wrap, gift_message, payment_method, payment_status, payment_ref, channel } = o;
+  const { id, customer_name, phone, city, note, total, status, created_at, gift_wrap, gift_message, delivery_date, payment_method, payment_status, payment_ref, channel } = o;
   return {
-    id, customer_name, phone, city, note, total, status, created_at, gift_wrap, gift_message, payment_method, payment_status, payment_ref, channel,
+    id, customer_name, phone, city, note, total, status, created_at, gift_wrap, gift_message, delivery_date, payment_method, payment_status, payment_ref, channel,
     items: publicLines(JSON.parse(o.items)),
   };
 }

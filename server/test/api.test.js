@@ -30,6 +30,7 @@ globalThis.fetch = async (url, opts) => {
 
 const { createApi, prepareDb } = await import('../src/app.js');
 const { serveUpload } = await import('../src/uploads.js');
+const { tunisDay } = await import('../src/util.js');
 const db = prepareDb(new Database(':memory:'));
 const api = createApi(db);
 let crashed = null;
@@ -197,4 +198,13 @@ test('un pot épuisé ne peut pas être commandé, un pot sur commande oui', asy
   setStock(null);
   assert.equal((await order()).status, 201);
   setStock(pot.stock_qty);
+});
+
+test('cadeau : le message et la date de livraison sont gardés, une mauvaise date est refusée', async () => {
+  const { id, key } = (await order({ gift_wrap: true, gift_message: 'Joyeux anniversaire\nSarra', delivery_date: tunisDay(1) })).data;
+  const seen = (await call('GET', `/api/orders/${id}?k=${key}`)).data;
+  assert.equal(seen.gift_message, 'Joyeux anniversaire\nSarra');
+  assert.equal(seen.delivery_date, tunisDay(1));
+  for (const d of [tunisDay(0), '2020-02-14', '2027-02-31', 'demain', tunisDay(400)]) assert.equal((await order({ delivery_date: d })).status, 400, d);
+  assert.equal((await order({ delivery_date: '' })).status, 201);
 });

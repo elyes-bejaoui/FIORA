@@ -6,8 +6,8 @@ import { isAr, t, pname } from '../i18n.js';
 import { CompositionImage, PlantPhoto } from '../components/PotPreview.jsx';
 import { useCart, openCart } from '../components/Cart.jsx';
 import { PLACEMENTS, placementOf } from '../components/PlacementScene.jsx';
-import { OCCASIONS, setGiftIntent } from '../gifts.js';
-import { money, inSeason } from '../utils.js';
+import { OCCASIONS, setGiftIntent, readGiftIntent } from '../gifts.js';
+import { money, inSeason, tunisDay, fmtDay } from '../utils.js';
 import AskPlantButton from '../components/AskPlant.jsx';
 import Icon from '../components/icons.jsx';
 import OccasionArt, { occasionColors } from '../components/OccasionArt.jsx';
@@ -15,6 +15,7 @@ import { PackCollage } from './ShareView.jsx';
 
 const SPINY = new Set(['Cactus', 'Agave', 'Euphorbia milii (blanche)']);
 const tr = (pair) => (isAr() ? pair[1] : pair[0]);
+const EXAMPLES = new Set(OCCASIONS.flatMap((o) => o.messages.flat()));
 
 /** Titre d'une étape : le numéro suit l'ordre réel du choix. */
 const Step = ({ n, children }) => (
@@ -79,16 +80,17 @@ export default function Gifts() {
   const [easy, setEasy] = useState(false);
   const [indoor, setIndoor] = useState(false);
   const [budget, setBudget] = useState(0);
-  const [msgIdx, setMsgIdx] = useState(0);
+  const [card, setCard] = useState({ message: '', date: '' });
   const cart = useCart();
 
   useEffect(() => {
     api.catalog().then(setData).catch((e) => setError(e.message));
     api.dictionary().then(setDict).catch(() => {});
+    const saved = readGiftIntent();
+    if (saved) setCard(saved);
   }, []);
 
   const occasion = OCCASIONS.find((o) => o.key === params.get('occasion')) || null;
-  useEffect(() => setMsgIdx(0), [occasion?.key]);
   const safeOn = safe || occasion?.safe;
 
   const picks = useMemo(() => {
@@ -115,14 +117,25 @@ export default function Gifts() {
   if (error) return <div className="notice danger">{error}</div>;
   if (!data) return <div className="loading">{t('Chargement…')}</div>;
 
-  const message = occasion ? tr(occasion.messages[msgIdx] || occasion.messages[0]) : '';
+  const { message, date } = card;
+  // Gardé à chaque frappe : le message reste si le client change de page ou de pot
+  const editCard = (patch) => {
+    const next = { ...card, ...patch };
+    setCard(next);
+    setGiftIntent(next.message, next.date);
+  };
+  const pickExample = (text) => {
+    if (message.trim() && !EXAMPLES.has(message) && !confirm(t('Remplacer le message que tu as écrit ?'))) return;
+    editCard({ message: text });
+  };
   const offer = (pick) => {
     cart.add({ plant_id: pick.plant.id, pot_id: pick.pot.id });
-    setGiftIntent(message);
+    setGiftIntent(message, date);
     openCart();
   };
 
   const chooseOccasion = (key) => {
+    if (key !== occasion?.key && EXAMPLES.has(message)) editCard({ message: '' }); // un exemple d'une autre occasion
     setParams(key ? { occasion: key } : {});
     setTimeout(() => document.getElementById('gift-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
@@ -137,7 +150,7 @@ export default function Gifts() {
         <div className="gift-hero-text">
           <h1>{t('Offre une plante, pas un bouquet qui fane')}</h1>
           <p>{t('Choisis l’occasion : on te dit quelle plante offrir, et pourquoi elle a du sens.')}</p>
-          <p className="gift-hero-note"><Icon name="gift" size={26} /> <span>{t('Emballage cadeau et petite carte écrite pour toi : +{prix}', { prix: giftPrice })}</span></p>
+          <p className="gift-hero-note"><Icon name="gift" size={26} /> <span>{t('Emballage cadeau et carte imprimée avec ton message : +{prix}', { prix: giftPrice })}</span></p>
         </div>
         <div className="gift-hero-photo">
           <img src="/images/cadeau.jpg" alt={t('Un jasmin dans un pot bleu et blanc de Nabeul')} />
@@ -210,17 +223,27 @@ export default function Gifts() {
             <Step n={3}>{t('L’emballage et ton message')}</Step>
             <div className="gift-wrap">
               <div className="gift-messages">
-                <p>{t('Choisis-en un : il sera écrit sur la carte (tu peux le modifier dans le panier). Emballage cadeau : +{prix}.', { prix: giftPrice })}</p>
-                <div className="msg-list" role="radiogroup" aria-label={t('💌 Un message pour la carte')}>
+                <label className="gift-field">
+                  <span>{t('Écris ton message')}</span>
+                  <textarea rows={4} maxLength={300} dir="auto" value={message} placeholder={t('Ex. Joyeux anniversaire Sarra ! Je pense à toi. Ahmed')} onChange={(e) => editCard({ message: e.target.value })} />
+                  <small className="muted">{t('On l’imprime sur une carte. N’oublie pas de signer. Emballage et carte : +{prix}.', { prix: giftPrice })} {message.length}/300</small>
+                </label>
+                <p>{t('Pas d’inspiration ? Prends un exemple, puis change-le comme tu veux :')}</p>
+                <div className="msg-list">
                   {occasion.messages.map((m, i) => (
-                    <button key={i} role="radio" aria-checked={i === msgIdx} className={i === msgIdx ? 'msg selected' : 'msg'} onClick={() => setMsgIdx(i)}>{tr(m)}</button>
+                    <button key={i} type="button" aria-pressed={message === tr(m)} className={message === tr(m) ? 'msg selected' : 'msg'} onClick={() => pickExample(tr(m))}>{tr(m)}</button>
                   ))}
                 </div>
+                <label className="gift-field">
+                  <span>{t('Date de livraison souhaitée')}</span>
+                  <input type="date" min={tunisDay(1)} max={tunisDay(365)} value={date} onChange={(e) => editCard({ date: e.target.value })} />
+                  <small className="muted">{date ? `${fmtDay(date)}. ` : ''}{t('Nous te contactons pour confirmer le jour et le lieu.')}</small>
+                </label>
                 {top?.available && (
                   <button className="btn primary big" onClick={() => offer(top)}>{t('Offrir {plante} avec cette carte', { plante: pname(top.plant) })}</button>
                 )}
               </div>
-              <div className="gift-letter" aria-hidden="true"><p>{message}</p></div>
+              <div className="gift-letter" aria-hidden="true"><p dir="auto" className={`${message ? '' : 'empty'}${message.length > 140 ? ' long' : ''}`}>{message || t('Ton message apparaîtra ici')}</p></div>
             </div>
           </section>
 

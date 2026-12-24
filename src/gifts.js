@@ -6,6 +6,8 @@
 // Pour modifier une raison ou ajouter une plante, édite simplement ce fichier.
 // =====================================================================
 
+import { tunisDay } from './utils.js';
+
 const JADE = 'Portulacaria afra (jade nain)';
 
 export const OCCASIONS = [
@@ -37,6 +39,8 @@ export const OCCASIONS = [
     messages: [
       ['Joyeux anniversaire ! Que cette plante grandisse avec tous tes projets 🌿', 'عيد ميلاد سعيد! لتكبر هذه النبتة مع كل مشاريعك 🌿'],
       ['Une année de plus, une plante de plus : bon anniversaire ! 🎂', 'سنة أخرى ونبتة أخرى: عيد ميلاد سعيد! 🎂'],
+      ['Je te souhaite une année pleine de joie, de santé et de belles surprises. Joyeux anniversaire !', 'أتمنى لك سنة مليئة بالفرح والصحة والمفاجآت الجميلة. عيد ميلاد سعيد!'],
+      ['Tu grandis, mais tu ne vieillis pas : comme cette plante, tu fleuris un peu plus chaque année !', 'تكبر ولا تشيخ: مثل هذه النبتة، تزداد جمالاً كل سنة!'],
     ],
   },
   {
@@ -63,6 +67,8 @@ export const OCCASIONS = [
     messages: [
       ['Pour toi, une plante qui grandira comme notre amour ❤️', 'لك نبتة ستكبر مثل حبنا ❤️'],
       ['Je t’aime un peu, beaucoup… et pour longtemps 🌿', 'أحبك كثيراً… وإلى الأبد 🌿'],
+      ['Avec toi, chaque jour est un jour de printemps. Joyeuse Saint-Valentin, mon amour.', 'معك كل يوم ربيع. عيد حب سعيد يا حبي.'],
+      ['Les bouquets fanent, pas ce que je ressens pour toi.', 'الباقات تذبل، أما ما أشعر به نحوك فلا.'],
     ],
   },
   {
@@ -93,6 +99,8 @@ export const OCCASIONS = [
     messages: [
       ['Bonne année ! Que la chance pousse chez toi comme cette plante 🍀', 'سنة سعيدة! ليكبر الحظ في بيتك مثل هذه النبتة 🍀'],
       ['Nouvelle année, nouvelles racines : tous mes vœux 🌿', 'سنة جديدة وجذور جديدة: كل أمنياتي الطيبة 🌿'],
+      ['Que cette année t’apporte la santé, la paix et beaucoup de bonnes nouvelles. Bonne année !', 'لتحمل لك هذه السنة الصحة والسلام والكثير من الأخبار السارة. سنة سعيدة!'],
+      ['Une petite plante pour une grande année.', 'نبتة صغيرة لسنة كبيرة.'],
     ],
   },
   {
@@ -125,6 +133,8 @@ export const OCCASIONS = [
     messages: [
       ['Merci maman pour tout ce que tu fais 💐', 'شكراً أمي على كل ما تفعلينه 💐'],
       ['Pour la plus belle fleur de la maison 🌸', 'لأجمل زهرة في البيت 🌸'],
+      ['Maman, tu m’as fait grandir avec patience et amour. À mon tour de t’offrir quelque chose qui pousse. Bonne fête !', 'أمي، ربّيتني بالصبر والحب. جاء دوري لأهديك شيئاً يكبر. عيد أم سعيد!'],
+      ['Je ne te le dis pas assez : je t’aime, maman.', 'لا أقولها لك بما يكفي: أحبك يا أمي.'],
     ],
   },
   {
@@ -157,6 +167,8 @@ export const OCCASIONS = [
     messages: [
       ['Bienvenue chez toi ! Que cette maison soit pleine de vie 🏡🌿', 'مبروك البيت الجديد! ليكن مليئاً بالحياة 🏡🌿'],
       ['Pour que ton nouveau nid soit vert et heureux 🌿', 'ليكون عشّك الجديد أخضر وسعيداً 🌿'],
+      ['Que cette maison garde vos rires et vos plus beaux souvenirs. Félicitations !', 'ليحفظ هذا البيت ضحكاتكم وأجمل ذكرياتكم. مبروك!'],
+      ['Un nouveau chez-toi, une première plante. Bonne installation !', 'بيت جديد ونبتة أولى. إقامة سعيدة!'],
     ],
   },
   {
@@ -187,6 +199,8 @@ export const OCCASIONS = [
     messages: [
       ['Félicitations aux mariés ! Que votre amour grandisse chaque jour 💍', 'مبروك للعروسين! ليكبر حبكما كل يوم 💍'],
       ['Tous nos vœux de bonheur 🌿', 'كل أمنيات السعادة 🌿'],
+      ['Que votre vie à deux soit longue, douce et pleine de projets. Mabrouk !', 'لتكن حياتكما معاً طويلة وحلوة ومليئة بالمشاريع. مبروك!'],
+      ['Prenez soin de cette plante comme vous prenez soin l’un de l’autre.', 'اعتنيا بهذه النبتة كما يعتني كل منكما بالآخر.'],
     ],
   },
   {
@@ -220,6 +234,8 @@ export const OCCASIONS = [
     messages: [
       ['Bienvenue au monde, petit trésor ! 👶🌿', 'مرحباً بك في الدنيا يا صغيري! 👶🌿'],
       ['Félicitations aux parents ! Que bébé grandisse en bonne santé 🌿', 'مبروك للوالدين! ليكبر الصغير في صحة وعافية 🌿'],
+      ['Une petite plante pour un petit cœur : ils vont grandir ensemble.', 'نبتة صغيرة لقلب صغير: سيكبران معاً.'],
+      ['Bienvenue au bébé, et beaucoup de bonheur à toute la famille !', 'أهلاً بالمولود، وسعادة كبيرة لكل العائلة!'],
     ],
   },
   {
@@ -250,6 +266,8 @@ export const OCCASIONS = [
     messages: [
       ['Bravo pour ta réussite ! Tu l’as bien mérité 🎓🌿', 'مبروك النجاح! تستاهل 🎓🌿'],
       ['Félicitations ! Que tes projets grandissent encore 🌱', 'مبروك! لتكبر مشاريعك أكثر 🌱'],
+      ['Tes efforts ont porté leurs fruits. Quelle fierté !', 'جهدك أعطى ثماره. يا لها من مفخرة!'],
+      ['Tu as semé, tu as travaillé, tu récoltes. Mabrouk !', 'زرعت واجتهدت وها أنت تحصد. مبروك!'],
     ],
   },
   {
@@ -282,6 +300,8 @@ export const OCCASIONS = [
     messages: [
       ['Merci du fond du cœur 🌿', 'شكراً من كل قلبي 🌿'],
       ['Merci pour tout ! Cette plante est pour toi 🙏', 'شكراً على كل شيء! هذه النبتة لك 🙏'],
+      ['Ta gentillesse m’a beaucoup touché. Merci d’avoir été là.', 'لطفك أثّر فيّ كثيراً. شكراً لأنك كنت هنا.'],
+      ['Un petit merci qui va pousser longtemps.', 'شكر صغير سيكبر طويلاً.'],
     ],
   },
   {
@@ -308,6 +328,8 @@ export const OCCASIONS = [
     messages: [
       ['Prends soin de toi et guéris vite 🌤️', 'اعتنِ بنفسك وشفاك الله 🌤️'],
       ['Bon rétablissement ! Un peu de soleil vert pour toi 🌿', 'شفاء عاجل! قليل من الخضرة لك 🌿'],
+      ['Je pense fort à toi. Repose-toi bien, on se revoit très vite.', 'أفكر فيك كثيراً. ارتح جيداً، نلتقي قريباً.'],
+      ['Une plante pour te tenir compagnie, en attendant que tu sois en pleine forme.', 'نبتة تؤنسك حتى تستعيد كامل عافيتك.'],
     ],
   },
   {
@@ -340,6 +362,8 @@ export const OCCASIONS = [
     messages: [
       ['Bonne chance dans ton nouveau poste ! 💼🌿', 'بالتوفيق في عملك الجديد! 💼🌿'],
       ['Pour un bureau plus vert et une belle réussite 🌱', 'لمكتب أكثر خضرة ونجاح جميل 🌱'],
+      ['Félicitations pour cette nouvelle étape. Je te souhaite de belles réussites !', 'مبروك هذه الخطوة الجديدة. أتمنى لك نجاحات جميلة!'],
+      ['Une collègue silencieuse qui ne prend jamais ta place.', 'زميلة صامتة لا تأخذ مكانك أبداً.'],
     ],
   },
   {
@@ -372,22 +396,25 @@ export const OCCASIONS = [
     messages: [
       ['Aïd Mabrouk ! Que cette fête t’apporte joie et baraka 🌙', 'عيد مبروك! ليجلب لك هذا العيد الفرح والبركة 🌙'],
       ['Ramadan Karim à toute la famille 🌙', 'رمضان كريم لكل العائلة 🌙'],
+      ['Que Dieu vous garde en bonne santé et réunis chaque année. Aïd Mabrouk !', 'كل عام وأنتم بخير وصحة ومجتمعون كل سنة. عيد مبروك!'],
+      ['Une petite attention pour parfumer votre fête.', 'لفتة صغيرة تعطّر عيدكم.'],
     ],
   },
 ];
 
 export const GIFT_KEY = 'fiora-gift';
 
-/** Mémorise le message de carte choisi : le panier coche alors l'emballage cadeau. */
-export function setGiftIntent(message) {
+/** Mémorise le message de la carte et la date de livraison : le panier coche alors l'emballage cadeau. */
+export function setGiftIntent(message, date) {
   try {
-    localStorage.setItem(GIFT_KEY, JSON.stringify({ message: message || '' }));
+    localStorage.setItem(GIFT_KEY, JSON.stringify({ message: message || '', date: date || '' }));
   } catch {}
 }
 
 export function readGiftIntent() {
   try {
-    return JSON.parse(localStorage.getItem(GIFT_KEY));
+    const g = JSON.parse(localStorage.getItem(GIFT_KEY));
+    return g && { ...g, date: g.date >= tunisDay(1) ? g.date : '' }; // une date passée ne sert plus
   } catch {
     return null;
   }
