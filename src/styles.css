@@ -2326,32 +2326,36 @@ html[data-theme='dark'] .care-card.care-problems { border-inline-start: 5px soli
 
 /* connexion et inscription */
 .auth-page { max-width: 460px; margin: clamp(20px, 5vw, 56px) auto; position: relative; }
-/* photos autour du formulaire : dessous sur mobile, de chaque côté sur grand écran */
-.auth-scene { --bord: calc(50% - 50vw); position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: -18px var(--bord) -40px; padding-top: 18px; isolation: isolate; background: radial-gradient(circle at 50% 45%, #2f6049, #1c4433 75%); }
-html[data-theme='dark'] .auth-scene { background: radial-gradient(circle at 50% 45%, #1b4030, #0f2a1f 75%); }
-.auth-scene .auth-page { grid-column: 1 / -1; position: relative; z-index: 1; width: min(100% - 28px, 460px); margin: 0 auto; }
-/* Affiche ton sur ton : en « hard-light », le gris moyen des photos prend le vert du fond, seuls les reliefs restent.
-   Positions physiques, identiques en arabe. */
-.auth-photo { margin: 0; position: relative; direction: ltr; height: 400px; --cote: right; mix-blend-mode: hard-light; }
-.auth-photo.jardin { --cote: left; }
-.auth-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; mask-image: linear-gradient(to var(--cote), #000 60%, transparent), linear-gradient(transparent, #000 22% 62%, transparent 96%); mask-composite: intersect; mask-repeat: no-repeat; }
-.auth-photo img { filter: grayscale(1) brightness(0.8) contrast(1.5); }
-.auth-photo.jardin img { filter: grayscale(1) brightness(0.74) contrast(1.05); }
-.auth-scene .auth-page::before { filter: brightness(0) invert(1) opacity(0.85); }
-.auth-photo figcaption { position: absolute; inset: auto 0 14px; text-align: center; color: #f6f3ea; font-family: var(--police-titre); font-weight: 700; font-size: 1.1rem; }
-@media (max-width: 1099px) { .auth-scene { direction: ltr; } .auth-scene .auth-page { direction: inherit; } [dir='rtl'] .auth-scene .auth-page { direction: rtl; } }
+/* Une seule scène : le jardin de Carthage remplit la page, la statue détourée s'y tient debout.
+   Positions physiques (left/right), identiques en arabe. */
+.auth-scene { position: relative; isolation: isolate; overflow: hidden; margin: -18px calc(50% - 50vw) -40px; padding: 18px 14px 0; }
+.auth-scene .auth-page { margin: 0 auto; }
+.auth-photo { margin: 0; }
+.auth-photo img { display: block; }
+.auth-photo.jardin { position: absolute; inset: 0; z-index: -1; }
+.auth-photo.jardin img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 0; }
+.auth-photo.jardin::after { content: ''; position: absolute; inset: auto 0 0; height: 130px; background: linear-gradient(transparent, rgba(11, 24, 38, 0.8)); }
+.auth-photo.hannibal { position: relative; margin: 20px 0 0 -10px; }
+.auth-photo.hannibal img { height: min(380px, 100vw); width: auto; }
+.auth-photo figcaption { position: absolute; z-index: 1; bottom: 14px; color: #fff; font-family: var(--police-titre); font-weight: 700; font-size: 1rem; text-shadow: 0 1px 6px rgba(11, 24, 38, 0.9); white-space: nowrap; }
+.auth-photo.jardin figcaption { right: 14px; }
+.auth-photo.hannibal figcaption { right: 0; bottom: 40px; }
+html[data-theme='dark'] .auth-photo.jardin img { filter: brightness(0.5) saturate(0.8); }
+html[data-theme='dark'] .auth-photo.hannibal img { filter: brightness(0.62); }
 @media (prefers-reduced-motion: no-preference) {
   .auth-photo { animation: auth-arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-  .auth-photo.jardin { animation-delay: 0.2s; --depart: 50px; }
-  main.content .auth-photo img { animation: none; } /* seule la photo entière s'anime, à l'ouverture */
-  @keyframes auth-arrive { from { opacity: 0; translate: var(--depart, -50px) 0; } }
+  .auth-photo.hannibal { animation-delay: 0.2s; --depart: -60px; }
+  main.content .auth-photo img { animation: none; } /* une seule arrivée, à l'ouverture */
+  @keyframes auth-arrive { from { opacity: 0; translate: var(--depart, 0) 0; } }
 }
-@media (min-width: 1100px) {
-  .auth-scene { display: flex; align-items: center; padding-top: 0; min-height: max(720px, calc(100vh - var(--tete))); }
-  .auth-photo { position: absolute; inset-block: 0; left: -2px; width: 40vw; height: auto; clip-path: inset(0 2px); } /* le dernier pixel, mal fondu, laissait une ligne */
-  .auth-photo.jardin { left: auto; right: -2px; }
-  .auth-photo img { mask-image: linear-gradient(to var(--cote), #000 45%, transparent 92%), linear-gradient(#000 62%, transparent 97%); }
-  .auth-photo figcaption { bottom: 34px; font-size: 1.35rem; }
+@media (min-width: 1200px) {
+  .auth-scene { display: grid; align-items: center; min-height: max(720px, calc(100vh - var(--tete))); padding: 24px 0; }
+  .auth-scene .auth-page { width: 460px; margin: 0; position: absolute; right: clamp(40px, 9vw, 200px); }
+  .auth-photo.hannibal { position: absolute; bottom: 0; left: clamp(20px, 7vw, 160px); height: min(94%, 56vw); margin: 0; }
+  .auth-photo.hannibal img { height: 100%; }
+  .auth-photo figcaption { font-size: 1.35rem; }
+  .auth-photo.hannibal figcaption { right: auto; left: 96%; bottom: 22px; }
+  .auth-photo.jardin figcaption { inset: 20px auto auto 28px; color: var(--titre); text-shadow: none; }
 }
 .auth-page::before { content: ''; display: block; width: 180px; aspect-ratio: 160 / 64; margin: 0 auto -6px; background: var(--m-rameau) center / contain no-repeat; }
 .auth-card, html[data-theme='dark'] .auth-card { border: 1px solid var(--trait); box-shadow: var(--ombre-carte); border-radius: 160px 160px var(--r-carte) var(--r-carte) / 70px 70px var(--r-carte) var(--r-carte); padding: 44px clamp(20px, 5vw, 36px) 32px; background: var(--surface); }

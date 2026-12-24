@@ -73,11 +73,11 @@ function LoginForms() {
         />
       </div>
       <figure className="auth-photo hannibal">
-        <img src="/images/connexion/hannibal.jpg" width="720" height="1200" alt={t('Statue d’Hannibal Barca, général de Carthage')} />
+        <img src="/images/connexion/hannibal.webp" width="720" height="1200" alt={t('Statue d’Hannibal Barca, général de Carthage')} />
         <figcaption>{t('Hannibal Barca')}</figcaption>
       </figure>
       <figure className="auth-photo jardin">
-        <img src="/images/connexion/jardin-carthage.jpg" width="720" height="1200" alt={t('Jardin des villas romaines de Carthage, face à la mer')} />
+        <img src="/images/connexion/jardin-carthage.webp" width="2000" height="1500" alt={t('Jardin des villas romaines de Carthage, face à la mer')} />
         <figcaption>{t('Jardin de Carthage')}</figcaption>
       </figure>
     </div>
