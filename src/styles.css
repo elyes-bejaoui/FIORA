@@ -1363,7 +1363,6 @@ table.mx { border-collapse: separate; border-spacing: 0; width: max-content; min
 .product-from { font-size: 0.75rem; color: var(--muted); }
 @media (max-width: 859px) {
   .admin-ico { display: none; }
-  .site-header.compact .announce, .site-header.compact .hdr-search-mobile, .site-header.compact .header-nav { display: none; }
 }
 
 /* ---------- Bannière photo de la boutique (pleine largeur) ---------- */
@@ -2020,6 +2019,12 @@ a { color: var(--lien); }
 /* En-tête : blanc chaux, ligne de tesselles dessous */
 .site-header { background: var(--surface); box-shadow: none; }
 .site-header::after { content: ''; display: block; height: 8px; background: var(--m-tesselles) repeat-x center / 60px 8px; }
+/* Mobile : seule la barre du logo reste collée, le reste défile. Ne pas changer la hauteur au défilement : la page saute. */
+@media (max-width: 859px) {
+  .site-header { display: contents; }
+  .header-main { position: sticky; top: 0; z-index: 41; height: 70px; background: var(--surface); }
+  .site-header::after { position: sticky; top: 70px; z-index: 40; }
+}
 .announce { background: var(--bleu-nuit); color: #dfe8f0; }
 html[data-theme='dark'] .announce { background: #06101b; }
 .header-nav { background: var(--surface); border-top: 1px solid var(--trait); }

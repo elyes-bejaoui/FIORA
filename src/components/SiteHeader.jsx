@@ -2,7 +2,7 @@
 // En-tête du site : barre d'annonces + logo / recherche / compte / panier
 // + barre des catégories (style boutique en ligne).
 // =====================================================================
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { NavLink, Link, useNavigate } from '../router.jsx';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { CartButton } from './Cart.jsx';
@@ -67,14 +67,6 @@ export default function SiteHeader() {
   const [dark, toggleTheme] = useTheme();
   const here = usePathname();
   const cat = useSearchParams().get('cat');
-  // Sur mobile : l'en-tête se réduit quand on descend dans la page
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    const on = () => setCompact(window.scrollY > 80);
-    on();
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
   // un lien avec ?cat= est actif seulement si la catégorie correspond
   const isOn = (to) => {
     const [path, query = ''] = to.split('?');
@@ -84,7 +76,7 @@ export default function SiteHeader() {
   };
 
   return (
-    <header className={compact ? 'site-header compact' : 'site-header'}>
+    <header className="site-header">
       <div className="announce" aria-label={t('Informations')}>
         {ANNOUNCES.map((a) => <span key={a}>{t(a)}</span>)}
       </div>
