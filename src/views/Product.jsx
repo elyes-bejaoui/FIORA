@@ -4,7 +4,7 @@
 // Grandes photos à gauche ; à droite : nom, prix, choix du pot, ajouter au panier.
 // L'admin peut changer le prix (✎).
 // =====================================================================
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from '../router.jsx';
 import { usePathname } from 'next/navigation';
 import { api } from '../api.js';
@@ -29,6 +29,22 @@ export function ShareCompo() {
   useEffect(() => { api.catalog().then(setData).catch((e) => setError(e.message)); }, []);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [plantId]);
   useEffect(() => setAdded(false), [plantId, potId]);
+
+  // Nouveau pot choisi : la galerie (à glisser sur téléphone) montre ce pot, pas la photo de la plante
+  const galleryRef = useRef(null);
+  const seen = useRef({ plantId, potId });
+  useEffect(() => {
+    const samePlant = seen.current.plantId === plantId;
+    const changed = seen.current.potId !== potId;
+    seen.current = { plantId, potId };
+    const box = galleryRef.current;
+    if (!box) return;
+    if (!samePlant) box.scrollTo({ left: 0 });
+    else if (changed) {
+      const el = combo?.image_url ? box.firstElementChild : box.querySelector('.d3');
+      box.scrollBy({ left: el.getBoundingClientRect().left - box.getBoundingClientRect().left });
+    }
+  }, [plantId, potId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const plant = data?.plants.find((p) => p.id === Number(plantId));
   const pot = data?.pots.find((p) => p.id === Number(potId));
@@ -96,7 +112,7 @@ export function ShareCompo() {
   return (
     <div className="bk-pp">
       <div className="bk-pp-top">
-      <div className="bk-pp-gallery" key={pot.id}>
+      <div className="bk-pp-gallery" ref={galleryRef}>
         {gallery.map((g, i) => (
           <div key={i} className={g.kind === '3d' ? 'bk-pp-photo d3' : 'bk-pp-photo'}>
             {g.kind === '3d' ? <Compo3DImage plant={plant} pot={pot} height={560} /> : <img src={g.src} alt={pname(plant)} />}

@@ -1625,8 +1625,13 @@ table.mx { border-collapse: separate; border-spacing: 0; width: max-content; min
 .bk-pp-links a { color: var(--bk-ink); }
 .bk-pp-similar { margin-top: 48px; clear: both; position: relative; z-index: 1; background: var(--bg, #eff3f8); }
 .bk-pp-similar h2 { font-family: inherit; font-size: 0.9rem; color: var(--bk-ink); padding: 0 4px; }
+/* Téléphone : photo moins haute, pour voir le pot en choisissant sa couleur */
+@media (max-width: 899px) { .bk-pp-photo { height: 46vh; } }
 @media (min-width: 900px) {
   .bk-pp-top { grid-template-columns: minmax(0, 1fr) 400px; align-items: start; }
+  /* Photo et aperçu du pot côte à côte : le pot choisi reste toujours visible */
+  .bk-pp-photo, .bk-pp-photo.d3 { flex: 1 0 45%; min-width: 0; aspect-ratio: auto; }
+  .bk-pp-photo:not(.d3) img { width: 100% !important; object-fit: cover !important; }
   .bk-pp-info { position: sticky; top: calc(var(--tete) + 12px); padding: 28px; }
 }
 @media (max-width: 640px) {
@@ -1830,6 +1835,9 @@ html[data-theme='dark'] .mx-cell.m-badfit, html[data-theme='dark'] .mx-legend i.
 html[data-theme='dark'] .mx-hidden { background: var(--surface); }
 html[data-theme='dark'] .mx-best { background: var(--surface); }
 html[data-theme='dark'] .picker { background: var(--surface); }
+html[data-theme='dark'] .studio-stage { background: radial-gradient(120% 80% at 50% 25%, #2b4259 0%, var(--surface) 75%); }
+html[data-theme='dark'] :is(.stage-toggle, .stage-hint) { background: var(--surface); color: var(--ink); }
+html[data-theme='dark'] :is(.stage-price, .stage-icons a, .stage-icons .as-link) { color: var(--lien); }
 html[data-theme='dark'] .swatch { border: 2px solid var(--line); }
 html[data-theme='dark'] .cat-card { background: var(--surface); }
 html[data-theme='dark'] .cat-card.pot .cat-visual { background: var(--surface-2); }
