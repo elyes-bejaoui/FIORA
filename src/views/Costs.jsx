@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { Link } from '../router.jsx';
-import { money, GAMMES, SIZES, availability, POT_CATEGORIES, PAYMENT_STATUS, PAYMENT_LABELS, MONTHS, siteUrl, STATUS_LABELS, CHANNELS } from '../utils.js';
+import { money, GAMMES, SIZES, availability, POT_CATEGORIES, PAYMENT_STATUS, PAYMENT_LABELS, MONTHS, siteUrl, STATUS_LABELS, CHANNELS, norm } from '../utils.js';
 import ShareButton from '../components/Share.jsx';
 import { PackCollage } from './ShareView.jsx';
 import Modal from '../components/Modal.jsx';
@@ -39,6 +39,7 @@ export default function Costs() {
 
 // ---------- Alerte de stock : regroupée par plante, lisible d'un coup d'œil ----------
 // Même calcul que le serveur (costParts dans server/src/pricing.js), pour les aperçus.
+const signed = (n, cur) => `${n > 0 ? '+' : ''}${money(n, cur)}`; // une perte s'affiche « -3 », pas « +-3 »
 const round2 = (n) => Math.round(n * 100) / 100;
 function previewCost(plantPrice, potPrice, s) {
   const base = Number(plantPrice) + Number(potPrice) + Number(s.substrate_cost) + Number(s.packaging_cost || 0);
@@ -207,7 +208,7 @@ function CostsDashboard() {
         <PriceModal
           combo={editCombo}
           data={data}
-          onClose={() => setEditCombo(null)}
+          onClose={() => { setEditCombo(null); load(); }}
           onSaved={() => { setEditCombo(null); load(); }}
         />
       )}
@@ -313,7 +314,7 @@ function MatrixTab({ data, onEdit }) {
   const [onlyStock, setOnlyStock] = useState(true);
   const [onlyFit, setOnlyFit] = useState(false);
   const [q, setQ] = useState('');
-  const plants = data.plants.filter((p) => p.in_shop && (!onlyStock || p.stock_qty > 0) && (!q || p.name.toLowerCase().includes(q.toLowerCase())));
+  const plants = data.plants.filter((p) => p.in_shop && (!onlyStock || p.stock_qty > 0) && norm(p.name).includes(norm(q)));
   const pots = data.pots.filter((p) => p.in_shop);
   const byKey = useMemo(() => new Map(data.combos.map((c) => [`${c.plant_id}-${c.pot_id}`, c])), [data]);
   const get = (pl, po) => byKey.get(`${pl}-${po}`);
@@ -326,8 +327,8 @@ function MatrixTab({ data, onEdit }) {
       .sort((a, b) => b.profit - a.profit)[0];
   const potential = plants.reduce((s, pl) => s + (best(pl)?.profit || 0) * Math.max(0, pl.stock_qty), 0);
 
-  const main = (c) => (mode === 'profit' ? `+${money(c.profit, '')}` : mode === 'margin' ? `${c.margin_pct} %` : money(c.price, ''));
-  const sub = (c) => (mode === 'profit' ? `${money(c.price, cur)} · ${c.margin_pct} %` : mode === 'margin' ? `+${money(c.profit, cur)}` : `+${money(c.profit, '')} · ${c.margin_pct} %`);
+  const main = (c) => (mode === 'profit' ? signed(c.profit, '') : mode === 'margin' ? `${c.margin_pct} %` : money(c.price, ''));
+  const sub = (c) => (mode === 'profit' ? `${money(c.price, cur)} · ${c.margin_pct} %` : mode === 'margin' ? signed(c.profit, cur) : `${signed(c.profit, '')} · ${c.margin_pct} %`);
 
   return (
     <section>
@@ -343,7 +344,7 @@ function MatrixTab({ data, onEdit }) {
       </div>
 
       <div className="mx-summary">
-        <div><span>💡 Si tu vends tout ton stock dans le meilleur pot</span><strong>+{money(potential, cur)}</strong></div>
+        <div><span>💡 Si tu vends tout ton stock dans le meilleur pot</span><strong>{signed(potential, cur)}</strong></div>
         <div className="mx-legend">
           {MARGIN_LEVELS.map((l) => <span key={l.cls}><i className={l.cls} /> {l.label}</span>)}
           <span><b className="mx-star">⭐</b> meilleur pot</span>
@@ -410,8 +411,8 @@ function MatrixTab({ data, onEdit }) {
                     {b ? (
                       <>
                         <strong>{b.pot_name}</strong>
-                        <span>+{money(b.profit, cur)} / vente</span>
-                        {pl.stock_qty > 0 && <span className="muted">× {pl.stock_qty} = +{money(b.profit * pl.stock_qty, cur)}</span>}
+                        <span>{signed(b.profit, cur)} / vente</span>
+                        {pl.stock_qty > 0 && <span className="muted">× {pl.stock_qty} = {signed(b.profit * pl.stock_qty, cur)}</span>}
                       </>
                     ) : '—'}
                   </td>
@@ -490,7 +491,7 @@ function PriceModal({ combo, data, onClose, onSaved }) {
           <div><span>Bénéfice / vente</span><strong>{profit >= 0 ? '+' : ''}{money(profit, cur)}</strong></div>
           <div><span>Marge sur le prix</span><strong>{margin} %</strong></div>
           <div><span>Coefficient</span><strong>×{combo.cost > 0 ? (Number(price) / combo.cost).toFixed(2) : '—'}</strong></div>
-          {stockQty > 0 && <div><span>Si tu vends tes {stockQty}</span><strong>+{money(profit * stockQty, cur)}</strong></div>}
+          {stockQty > 0 && <div><span>Si tu vends tes {stockQty}</span><strong>{signed(profit * stockQty, cur)}</strong></div>}
         </div>
         {profit < 0 && <div className="notice danger">⚠️ Tu vends à perte : il faut au moins {money(combo.break_even ?? Math.ceil(combo.cost), cur)}.</div>}
         <label>Étiquette (optionnel)<input placeholder="Idée cadeau, Premium, Été…" value={label} onChange={(e) => setLabel(e.target.value)} /></label>
@@ -575,8 +576,8 @@ function PotsTab({ data, reload }) {
     await api.admin.deletePot(p.id);
     reload();
   };
-  const nq = q.trim().toLowerCase();
-  const list = data.pots.filter((p) => (!cat || p.category === cat) && (!nq || p.name.toLowerCase().includes(nq)));
+  const nq = norm(q);
+  const list = data.pots.filter((p) => (!cat || p.category === cat) && (!nq || norm(p.name).includes(nq)));
   return (
     <section>
       <div className="potc-toolbar">
@@ -903,7 +904,7 @@ function SalesTab({ currency }) {
             <div className="preview-card">
               <h3>💰 Compositions les plus vendues</h3>
               {d.top_compos.length ? (
-                <RankList rows={d.top_compos.map((c) => ({ label: c.name, value: c.qty, note: `${c.qty} · +${money(c.profit, currency)}` }))} />
+                <RankList rows={d.top_compos.map((c) => ({ label: c.name, value: c.qty, note: `${c.qty} · ${signed(c.profit, currency)}` }))} />
               ) : <p className="muted">Pas encore de vente sur cette période.</p>}
               {d.channels?.length > 0 && (
                 <>
@@ -1096,7 +1097,7 @@ function ManualSaleForm({ data, onClose, onSaved }) {
                 </select>
               </label>
               <label>Quantité<input type="number" min="1" value={l.qty} onChange={(e) => setLine(i, { qty: Math.max(1, Number(e.target.value) || 1) })} /></label>
-              <label>Prix de vente unitaire<input type="number" min="0" step="0.5" value={l.unit_price} onChange={(e) => setLine(i, { unit_price: e.target.value })} /></label>
+              <label>Prix de vente unitaire<input type="number" required min="0" step="0.5" value={l.unit_price} onChange={(e) => setLine(i, { unit_price: e.target.value })} /></label>
               <span className={`small ${profit < 0 ? 'neg' : 'pos'}`}>coût {money(c, cur)}<br />bénéf. {money(profit, cur)}/u</span>
               {f.lines.length > 1 && <button type="button" className="icon-btn" onClick={() => setF({ ...f, lines: f.lines.filter((_, j) => j !== i) })}>🗑️</button>}
             </div>
@@ -1148,6 +1149,7 @@ function FinanceTab({ data, reload }) {
   const saveCapital = async () => {
     await api.admin.saveSettings({ cash_start: Number(capital) || 0 });
     load();
+    reload(); // sinon l'onglet Réglages remettrait l'ancien capital
   };
 
   return (

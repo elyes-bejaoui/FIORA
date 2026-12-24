@@ -31,6 +31,10 @@ function setCartState(next) {
   subs.forEach((f) => f(cartState));
 }
 
+const MAX_QTY = 20; // même limite que le serveur (priceOrder)
+/** Retire du panier ce qui n'est plus vendu. */
+const dropGone = (data) => setCartState((c) => c.filter((x) => (x.pack_id ? data.packs.some((p) => p.id === x.pack_id) : data.combos.some((k) => k.plant_id === x.plant_id && k.pot_id === x.pot_id))));
+
 /** Ouvre le panier (bouton en haut de l'écran). */
 export const openCart = () => window.dispatchEvent(new Event('fiora-open-cart'));
 
@@ -44,7 +48,7 @@ export function useCart() {
   const add = (item) =>
     setCartState((c) => {
       const i = c.findIndex((x) => same(x, item));
-      if (i >= 0) return c.map((x, j) => (j === i ? { ...x, qty: x.qty + 1 } : x));
+      if (i >= 0) return c.map((x, j) => (j === i ? { ...x, qty: Math.min(MAX_QTY, x.qty + 1) } : x));
       return [...c, { ...item, qty: 1 }];
     });
   const setQty = (i, qty) => setCartState((c) => (qty <= 0 ? c.filter((_, j) => j !== i) : c.map((x, j) => (j === i ? { ...x, qty } : x))));
@@ -69,8 +73,14 @@ export function CartButton() {
     return () => clearTimeout(tm);
   }, [cart.count]);
   useEffect(() => {
-    if (open && !data) api.catalog().then(setData).catch(() => {});
-  }, [open, data]);
+    if (!open) return;
+    // Relu à chaque ouverture : prix et stock à jour
+    api.catalog().then((d) => { dropGone(d); setData(d); }).catch(() => {
+      if (data) return;
+      setOpen(false);
+      alert(t('Impossible de charger le catalogue'));
+    });
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <button type="button" className={`hdr-icon cart-top ${bump ? 'bump' : ''}`} onClick={() => setOpen(true)} aria-label={t('Panier')}>
@@ -107,7 +117,8 @@ export function CartModal({ data, cart, setQty, clear, onClose }) {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   const lines = cart
-    .map((item) => {
+    .map((x, i) => {
+      const item = { ...x, i }; // i = place dans le panier
       if (item.pack_id) {
         const pk = data.packs?.find((p) => p.id === item.pack_id);
         return pk ? { ...item, pack: pk, price: pk.price } : null;
@@ -176,7 +187,7 @@ export function CartModal({ data, cart, setQty, clear, onClose }) {
       ) : (
         <>
           <ul className="cart-lines">
-            {lines.map((l, i) => (
+            {lines.map((l) => (
               <li key={l.pack_id ? `pk${l.pack_id}` : `${l.plant_id}-${l.pot_id}`}>
                 {l.pack ? (
                   <span className="pack-icon"><Icon name="gift" size={34} /></span>
@@ -189,9 +200,9 @@ export function CartModal({ data, cart, setQty, clear, onClose }) {
                   <div className="price small">{money(l.price, data.currency)}</div>
                 </div>
                 <div className="qty">
-                  <button onClick={() => setQty(i, l.qty - 1)} aria-label={t("Moins")}>−</button>
+                  <button onClick={() => setQty(l.i, l.qty - 1)} aria-label={t("Moins")}>−</button>
                   <span>{l.qty}</span>
-                  <button onClick={() => setQty(i, l.qty + 1)} aria-label={t("Plus")}>+</button>
+                  <button disabled={l.qty >= MAX_QTY} onClick={() => setQty(l.i, l.qty + 1)} aria-label={t("Plus")}>+</button>
                 </div>
               </li>
             ))}

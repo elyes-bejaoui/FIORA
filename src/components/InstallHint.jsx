@@ -24,7 +24,7 @@ export default function InstallHint() {
         setEvt(null);
       }}
     >
-      {t("📲 Installer FIORA sur ce téléphone")}
+      {t("📲 Installer FIORA")}
     </button>
   );
 }

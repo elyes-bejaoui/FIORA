@@ -228,9 +228,10 @@ const Detail = ({ label, value }) => (
 export default function Admin() {
   const [tab, setTab] = useState('comptes');
   const [pending, setPending] = useState(0);
-  useEffect(() => {
+  const countPending = () => {
     api.admin.reviews().then((r) => setPending(r.filter((x) => x.status === 'en_attente').length)).catch(() => {});
-  }, [tab]);
+  };
+  useEffect(countPending, [tab]);
   return (
     <div>
       <section className="hero">
@@ -241,21 +242,21 @@ export default function Admin() {
         <button className={tab === 'comptes' ? 'tab active' : 'tab'} onClick={() => setTab('comptes')}>👥 Comptes</button>
         <button className={tab === 'avis' ? 'tab active' : 'tab'} onClick={() => setTab('avis')}>⭐ Avis {pending > 0 && <span className="count-badge">{pending}</span>}</button>
       </div>
-      {tab === 'comptes' ? <Accounts /> : <ReviewsModeration onChange={() => setTab('avis')} />}
+      {tab === 'comptes' ? <Accounts /> : <ReviewsModeration onChange={countPending} />}
     </div>
   );
 }
 
 const REVIEW_STATUS = { en_attente: ['À valider', 'warn'], publie: ['Publié', 'ok'], refuse: ['Refusé', 'muted'] };
 
-function ReviewsModeration() {
+function ReviewsModeration({ onChange }) {
   const [list, setList] = useState(null);
   const [filter, setFilter] = useState('en_attente');
   const load = () => api.admin.reviews().then(setList);
   useEffect(() => { load(); }, []);
   if (!list) return <div className="loading">Chargement…</div>;
   const shown = list.filter((r) => filter === 'tous' || r.status === filter);
-  const act = async (fn) => { await fn(); load(); };
+  const act = async (fn) => { await fn(); load(); onChange(); };
 
   return (
     <section>

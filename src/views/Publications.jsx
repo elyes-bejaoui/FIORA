@@ -5,7 +5,7 @@ import { useSearchParams } from '../router.jsx';
 import { api } from '../api.js';
 import PotPreview, { plantPhoto, previewLayout } from '../components/PotPreview.jsx';
 import { TONES, buildCaption } from '../postCaptions.js';
-import { money, siteUrl, inSeason } from '../utils.js';
+import { money, siteUrl, inSeason, norm } from '../utils.js';
 
 const STYLES = {
   vert: { label: 'Vert FIORA', bg: '#1f3d2b', bg2: '#2f5d40', text: '#f6f1e7', muted: '#c9d6c9', accent: '#e8a87c', card: '#f6f1e7' },
@@ -312,7 +312,15 @@ export default function Publications() {
     if (!opts || !canvasRef.current) return;
     let cancelled = false;
     setDrawing(true);
-    render(canvasRef.current, opts).finally(() => !cancelled && setDrawing(false));
+    // Dessin à part, puis copie : deux dessins lancés vite ne se mélangent plus
+    const off = document.createElement('canvas');
+    render(off, opts).then(() => {
+      const c = canvasRef.current;
+      if (cancelled || !c) return;
+      c.width = off.width;
+      c.height = off.height;
+      c.getContext('2d').drawImage(off, 0, 0);
+    }).finally(() => !cancelled && setDrawing(false));
     return () => { cancelled = true; };
   }, [opts]);
 
@@ -321,7 +329,7 @@ export default function Publications() {
     setCaption(buildCaption({ ...opts, lang, link, showPrice, plants: data.plants }));
   }, [opts, lang, link]);
 
-  const fileName = () => `fiora-${(opts?.title || 'publication').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-')}-${format}.png`;
+  const fileName = () => `fiora-${norm(opts?.title || 'publication').replace(/[^a-z0-9]+/g, '-')}-${format}.png`;
 
   const download = () => {
     try {

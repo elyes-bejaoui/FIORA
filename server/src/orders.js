@@ -49,7 +49,7 @@ export function listPacks(db, ctx, { activeOnly = true } = {}) {
         plant_id: it.plant_id, pot_id: shared ? shared.id : it.pot_id, qty: it.qty,
         plant_name: plant?.name, pot_name: pot?.name, cost,
         plant_emoji: plant?.emoji, plant_image: plant?.image_url || plant?.wiki_image || null,
-        in_stock: plant ? plant.stock_qty >= it.qty && (!shared || !!plant.in_shop) : false,
+        in_stock: plant ? plant.stock_qty >= it.qty && (shared ? !!plant.in_shop : pot?.stock_qty == null || pot.stock_qty >= it.qty) : false,
       };
     });
     if (shared) {
@@ -93,9 +93,11 @@ export function priceOrder(db, items, { gift_wrap = false } = {}) {
   const packs = listPacks(db, ctx);
   const lines = [];
   const needPlants = new Map();
+  const needPots = new Map();
+  const needPot = (id, q) => needPots.set(id, (needPots.get(id) || 0) + q);
 
   for (const it of items) {
-    const qty = Math.max(1, Math.min(20, Number(it.qty) || 1));
+    const qty = Math.max(1, Math.min(20, Math.floor(Number(it.qty)) || 1));
     if (it.pack_id) {
       const pk = packs.find((p) => p.id === Number(it.pack_id));
       if (!pk) throw new Error('Pack indisponible');
@@ -105,11 +107,13 @@ export function priceOrder(db, items, { gift_wrap = false } = {}) {
       const desc = pk.items.map((l) => `${l.qty}× ${l.plant_name}`).join(', ');
       lines.push({ type: 'pack', pack_id: pk.id, plant: pk.name, pot: pk.is_coupe ? `${pk.pot.name} : ${desc}` : desc, price: pk.price, cost: pk.cost, qty, contents });
       for (const l of pk.items) needPlants.set(l.plant_id, (needPlants.get(l.plant_id) || 0) + l.qty * qty);
+      for (const c of contents) if (c.pot_id) needPot(c.pot_id, c.qty * qty);
     } else {
       const c = ctx.combos.find((x) => x.plant_id === Number(it.plant_id) && x.pot_id === Number(it.pot_id));
       if (!c) throw new Error('Combinaison indisponible');
       lines.push({ type: 'compo', plant_id: c.plant_id, pot_id: c.pot_id, plant: c.plant_name, pot: c.pot_name, price: c.price, cost: c.cost, qty });
       needPlants.set(c.plant_id, (needPlants.get(c.plant_id) || 0) + qty);
+      needPot(c.pot_id, qty);
     }
   }
 
@@ -117,6 +121,12 @@ export function priceOrder(db, items, { gift_wrap = false } = {}) {
   for (const [id, need] of needPlants) {
     const p = ctx.plants.find((x) => x.id === id);
     if (!p || p.stock_qty < need) throw new Error(`Stock insuffisant pour « ${p?.name ?? 'une plante'} » (reste ${p?.stock_qty ?? 0})`);
+  }
+
+  // Pots : stock vide = sur commande, donc jamais bloqué
+  for (const [id, need] of needPots) {
+    const p = db.prepare('SELECT name, stock_qty FROM pots WHERE id = ?').get(id);
+    if (p?.stock_qty != null && p.stock_qty < need) throw new Error(`Stock insuffisant pour « ${p.name} » (reste ${p.stock_qty})`);
   }
 
   let total = lines.reduce((s, l) => s + l.price * l.qty, 0);

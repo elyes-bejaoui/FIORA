@@ -5,6 +5,7 @@ import { t, pname } from '../i18n.js';
 import { Link, useNavigate, useSearchParams } from '../router.jsx';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
+import { openCart } from '../components/Cart.jsx';
 import AuthCard from '../components/AuthCard.jsx';
 import { money, STATUS_LABELS } from '../utils.js';
 import { useFavorites } from '../components/Favorites.jsx';
@@ -67,7 +68,7 @@ function LoginForms() {
           onDone={(r) => {
             const next = params.get('next');
             if (next === 'admin' && r.user.role === 'admin') navigate('/admin');
-            else if (next === 'panier') navigate('/composer');
+            else if (next === 'panier') { navigate('/boutique'); openCart(); }
           }}
         />
       </div>
@@ -149,7 +150,7 @@ function Profile() {
                   </div>
                   <div className="muted small">{new Date(o.created_at + 'Z').toLocaleString('fr-FR')}</div>
                   <OrderSteps status={o.status} />
-                  <ul>{o.items.map((l, i) => <li key={i}>{l.qty} × {l.plant} + {l.pot}</li>)}</ul>
+                  <ul>{o.items.map((l, i) => <li key={i}>{l.qty} × {l.plant}{l.type === 'pack' ? '' : ` + ${l.pot}`}</li>)}</ul>
                   <strong className="order-total">{money(o.total)}</strong>
                 </div>
               ))}
@@ -160,7 +161,7 @@ function Profile() {
         </div>
         <form className="preview-card form acc-form" onSubmit={save}>
           <h3>{t("Mes informations")}</h3>
-          <label>{t('Nom')}<input value={form.name} onChange={set('name')} /></label>
+          <label>{t('Nom')}<input required value={form.name} onChange={set('name')} /></label>
           <label>{t('Téléphone')}<input type="tel" value={form.phone} onChange={set('phone')} /></label>
           <label>{t('Ville / quartier')}<input value={form.city} onChange={set('city')} placeholder={t('La Marsa, Carthage, Ariana…')} /></label>
           <label>{t('Adresse')}<textarea rows={2} value={form.address} onChange={set('address')} /></label>

@@ -32,6 +32,13 @@ function groupPots(pots) {
   return [...map.values()];
 }
 
+/** Cartes cliquables : Entrée ou Espace comme un vrai bouton. */
+const onKey = (fn) => (e) => {
+  if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  fn();
+};
+
 /** Pastille de couleur (moitié motif pour les pots décorés). */
 function Swatch({ pot, selected, onClick, size = 26 }) {
   const out = pot.stock_qty != null && pot.stock_qty <= 0;
@@ -76,7 +83,7 @@ function PotCatalog({ data, plantId, potId, onPick }) {
           const loves = plantName && ideal.some((p) => p.name.toLowerCase() === plantName);
           const selected = g.variants.some((v) => v.id === potId);
           return (
-            <div key={g.key} className={`cat-card pot ${selected ? 'selected' : ''} ${bad ? 'dim' : ''}`} onClick={() => onPick(shown.id)} role="button" tabIndex={0}>
+            <div key={g.key} className={`cat-card pot ${selected ? 'selected' : ''} ${bad ? 'dim' : ''}`} onClick={() => onPick(shown.id)} onKeyDown={onKey(() => onPick(shown.id))} role="button" tabIndex={0}>
               <div className="cat-visual">
                 {shown.image_url ? <img src={shown.image_url} alt="" /> : <PotPreview pot={shown} showPlant={false} height={62} fit />}
               </div>
@@ -165,7 +172,7 @@ function PlantCatalog({ data, plantId, onPick }) {
           const shown = g.variants.find((v) => v.id === plantId) || g.variants.find((v) => v.stock_qty > 0) || g.variants[0];
           const inStock = g.variants.some((v) => v.stock_qty > 0);
           return (
-            <div key={g.key} role="button" tabIndex={0} className={`cat-card plant ${g.variants.some((v) => v.id === plantId) ? 'selected' : ''} ${inStock ? '' : 'dim'}`} onClick={() => onPick(shown.id)}>
+            <div key={g.key} role="button" tabIndex={0} className={`cat-card plant ${g.variants.some((v) => v.id === plantId) ? 'selected' : ''} ${inStock ? '' : 'dim'}`} onClick={() => onPick(shown.id)} onKeyDown={onKey(() => onPick(shown.id))}>
               {inSeason(shown, month) && <span className="cat-flag">{t('De saison')}</span>}
               <PlantThumb plant={withPhoto(g, shown)} size={92} className="square" />
               <strong>{g.variants.length > 1 ? g.name : pname(shown)}</strong>
@@ -388,7 +395,7 @@ export default function Composer() {
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             <div className="sheet-head">
               <strong>{sheet === 'pots' ? t('Choisis ton pot') : t('Choisis ta plante')}</strong>
-              <button className="btn ghost icon-btn" onClick={() => setSheet(null)}>✕</button>
+              <button className="btn ghost icon-btn" aria-label={t('Fermer')} onClick={() => setSheet(null)}>✕</button>
             </div>
             {sheet === 'pots' ? (
               <PotCatalog data={data} plantId={plantId} potId={potId} onPick={choosePot} />

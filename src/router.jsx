@@ -18,7 +18,7 @@ export function NavLink({ to, end, className = '', ...props }) {
 export function useNavigate() {
   const router = useRouter();
   return (to, { replace } = {}) => {
-    if (to === -1) router.back();
+    if (to === -1) window.history.length > 1 ? router.back() : router.push('/'); // page ouverte par un QR code : rien derrière
     else if (replace) window.history.replaceState(null, '', to);
     else router.push(to);
   };

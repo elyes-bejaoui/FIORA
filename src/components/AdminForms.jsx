@@ -88,8 +88,8 @@ export function PlantForm({ plant, onClose, onSaved }) {
           )}
           <label>Taille<select value={p.size} onChange={set('size')}>{Object.entries(SIZES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
           <label>Gamme<select value={p.gamme} onChange={set('gamme')}>{Object.entries(GAMMES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></label>
-          <label>Prix d’achat (DT)<input type="number" step="0.1" min="0" value={p.purchase_price} onChange={set('purchase_price')} /></label>
-          <label>Quantité en stock<input type="number" min="0" value={p.stock_qty} onChange={set('stock_qty')} /></label>
+          <label>Prix d’achat (DT)<input type="number" required step="0.1" min="0" value={p.purchase_price} onChange={set('purchase_price')} /></label>
+          <label>Quantité en stock<input type="number" required min="0" value={p.stock_qty} onChange={set('stock_qty')} /></label>
           <label>Difficulté<select value={p.difficulty} onChange={set('difficulty')}>{Object.entries(DIFFICULTY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
           <label>Besoin en eau<select value={p.water_need || 'moyen'} onChange={set('water_need')}>{Object.entries(WATER_NEED).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></label>
           <label>Toxicité<select value={p.toxicity_level} onChange={set('toxicity_level')}>{Object.entries(TOXICITY).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></label>
@@ -219,7 +219,7 @@ export function PotForm({ pot, onClose, onSaved }) {
           <label>Matière<input value={p.material} onChange={set('material')} /></label>
           <label>Taille<select value={p.size} onChange={set('size')}>{Object.entries(SIZES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
           <label>Diamètre (cm)<input type="number" min="0" value={p.diameter_cm ?? ''} onChange={set('diameter_cm')} /></label>
-          <label>Prix d’achat (DT)<input type="number" step="0.1" min="0" value={p.purchase_price} onChange={set('purchase_price')} /></label>
+          <label>Prix d’achat (DT)<input type="number" required step="0.1" min="0" value={p.purchase_price} onChange={set('purchase_price')} /></label>
           <label>Stock (vide = sur commande)<input type="number" min="0" value={p.stock_qty ?? ''} onChange={set('stock_qty')} /></label>
           <label>Modèle (même nom = couleurs au choix)<input value={p.model || ''} onChange={set('model')} placeholder="ex. Petit pot une couleur" /></label>
           <label>Nom de la couleur<input value={p.color_name || ''} onChange={set('color_name')} placeholder="ex. Bleu" /></label>

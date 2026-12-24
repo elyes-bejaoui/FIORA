@@ -27,7 +27,8 @@ export function ShareCompo() {
   const cart = useCart();
 
   useEffect(() => { api.catalog().then(setData).catch((e) => setError(e.message)); }, []);
-  useEffect(() => { setAdded(false); window.scrollTo({ top: 0 }); }, [plantId]);
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [plantId]);
+  useEffect(() => setAdded(false), [plantId, potId]);
 
   const plant = data?.plants.find((p) => p.id === Number(plantId));
   const pot = data?.pots.find((p) => p.id === Number(potId));
@@ -107,7 +108,7 @@ export function ShareCompo() {
         {out ? <span className="bk-pp-tag">{t('Épuisé')}</span> : plant.stock_qty === 1 ? <span className="bk-pp-tag">{t('Dernière pièce')}</span> : null}
         <div className="bk-pp-head">
           <h1>{pname(plant)}</h1>
-          <PriceEdit combo={combo} cur={cur} className="bk-pp-price" onSaved={savePrice} />
+          <PriceEdit key={pot.id} combo={combo} cur={cur} className="bk-pp-price" onSaved={savePrice} />
           <FavButton plantId={plant.id} className="bk-fav inline" />
         </div>
 

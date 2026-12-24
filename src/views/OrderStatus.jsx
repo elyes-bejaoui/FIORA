@@ -59,7 +59,7 @@ export default function OrderStatus() {
         <p className="small">
           {t('Paiement')} : {PAYMENT_LABELS[o.payment_method]} · <span className={`badge ${pay?.cls}`}>{pay?.label}</span>
         </p>
-        <Link to="/composer" className="btn block">{t("Retour à la boutique")}</Link>
+        <Link to="/boutique" className="btn block">{t("Retour à la boutique")}</Link>
       </div>
     </div>
   );

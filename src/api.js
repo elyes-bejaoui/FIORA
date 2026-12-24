@@ -1,4 +1,6 @@
 // Petit client HTTP pour l'API FIORA.
+import { t } from './i18n.js';
+
 const TOKEN_KEY = 'fiora-token';
 
 export const session = {
@@ -34,7 +36,7 @@ async function request(method, url, body) {
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error || `Erreur ${res.status}`);
+    const err = new Error(t(data.error) || `Erreur ${res.status}`);
     err.status = res.status;
     throw err;
   }

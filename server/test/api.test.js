@@ -186,3 +186,15 @@ test('photos : trop lourdes, d’un autre type ou hors du dossier, elles sont re
   assert.equal((await send(new Blob(['x'], { type: 'image/png' }))).status, 201);
   for (const name of ['../fiora.db', '..%5Cfiora.db', '../vide.png', 'absente.png']) assert.equal(serveUpload(name).status, 404, name);
 });
+
+test('un pot épuisé ne peut pas être commandé, un pot sur commande oui', async () => {
+  const pot = db.prepare('SELECT stock_qty FROM pots WHERE id = ?').get(combo.pot_id);
+  const setStock = (n) => db.prepare('UPDATE pots SET stock_qty = ? WHERE id = ?').run(n, combo.pot_id);
+  setStock(0);
+  const refused = await order();
+  assert.equal(refused.status, 400);
+  assert.match(refused.data.error, /Stock insuffisant/);
+  setStock(null);
+  assert.equal((await order()).status, 201);
+  setStock(pot.stock_qty);
+});
