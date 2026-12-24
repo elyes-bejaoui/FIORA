@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useSearchParams } from '../router.jsx';
 import { api } from '../api.js';
 import { isAr, t, pname } from '../i18n.js';
@@ -15,6 +16,8 @@ import { PackCollage } from './ShareView.jsx';
 
 const SPINY = new Set(['Cactus', 'Agave', 'Euphorbia milii (blanche)']);
 const tr = (pair) => (isAr() ? pair[1] : pair[0]);
+const MAX_MESSAGE = 300; // même limite que le serveur
+const EMOJIS = ['❤️', '🥰', '😘', '😊', '🎉', '🎂', '🎁', '🥳', '🌹', '🌸', '🌿', '🌻', '💐', '✨', '⭐', '🌙', '💍', '👶', '🎓', '🏡', '🙏', '💪', '🍀', '🕊️'];
 const EXAMPLES = new Set(OCCASIONS.flatMap((o) => o.messages.flat()));
 
 /** Titre d'une étape : le numéro suit l'ordre réel du choix. */
@@ -81,6 +84,7 @@ export default function Gifts() {
   const [indoor, setIndoor] = useState(false);
   const [budget, setBudget] = useState(0);
   const [card, setCard] = useState({ message: '', date: '' });
+  const messageRef = useRef(null);
   const cart = useCart();
 
   useEffect(() => {
@@ -123,6 +127,14 @@ export default function Gifts() {
     const next = { ...card, ...patch };
     setCard(next);
     setGiftIntent(next.message, next.date);
+  };
+  /** Met l'emoji à l'endroit du curseur, puis replace le curseur juste après. */
+  const addEmoji = (emoji) => {
+    const { selectionStart: from, selectionEnd: to } = messageRef.current;
+    const next = message.slice(0, from) + emoji + message.slice(to);
+    if (next.length > MAX_MESSAGE) return;
+    flushSync(() => editCard({ message: next }));
+    messageRef.current.setSelectionRange(from + emoji.length, from + emoji.length);
   };
   const pickExample = (text) => {
     if (message.trim() && !EXAMPLES.has(message) && !confirm(t('Remplacer le message que tu as écrit ?'))) return;
@@ -225,9 +237,12 @@ export default function Gifts() {
               <div className="gift-messages">
                 <label className="gift-field">
                   <span>{t('Écris ton message')}</span>
-                  <textarea rows={4} maxLength={300} dir="auto" value={message} placeholder={t('Ex. Joyeux anniversaire Sarra ! Je pense à toi. Ahmed')} onChange={(e) => editCard({ message: e.target.value })} />
-                  <small className="muted">{t('On l’imprime sur une carte. N’oublie pas de signer. Emballage et carte : +{prix}.', { prix: giftPrice })} {message.length}/300</small>
+                  <textarea ref={messageRef} rows={4} maxLength={MAX_MESSAGE} dir="auto" value={message} placeholder={t('Ex. Joyeux anniversaire Sarra ! Je pense à toi. Ahmed')} onChange={(e) => editCard({ message: e.target.value })} />
+                  <small className="muted">{t('On l’imprime sur une carte. N’oublie pas de signer. Emballage et carte : +{prix}.', { prix: giftPrice })} {message.length}/{MAX_MESSAGE}</small>
                 </label>
+                <div className="emoji-row" role="group" aria-label={t('Ajouter un emoji')}>
+                  {EMOJIS.map((e) => <button key={e} type="button" onClick={() => addEmoji(e)}>{e}</button>)}
+                </div>
                 <p>{t('Pas d’inspiration ? Prends un exemple, puis change-le comme tu veux :')}</p>
                 <div className="msg-list">
                   {occasion.messages.map((m, i) => (

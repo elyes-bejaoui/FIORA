@@ -686,6 +686,7 @@ export default {
   "Merci d’indiquer le nom de l’établissement, ton nom et un numéro de téléphone valide.": "يرجى كتابة اسم المؤسسة واسمك ورقم هاتف صحيح.",
   "Ta demande a déjà bien été reçue : on te rappelle très vite.": "وصلنا طلبك: سنتصل بك قريباً.",
   "Emballage cadeau et carte imprimée avec ton message : +{prix}": "تغليف هدية وبطاقة مطبوعة برسالتك: +{prix}",
+  "Ajouter un emoji": "إضافة إيموجي",
   "Écris ton message": "اكتب رسالتك",
   "Ex. Joyeux anniversaire Sarra ! Je pense à toi. Ahmed": "مثلاً: عيد ميلاد سعيد سارة! أفكر فيك. أحمد",
   "On l’imprime sur une carte. N’oublie pas de signer. Emballage et carte : +{prix}.": "نطبعها على بطاقة. لا تنسَ التوقيع. التغليف والبطاقة: +{prix}.",
