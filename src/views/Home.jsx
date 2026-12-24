@@ -233,6 +233,8 @@ export default function Home() {
       <footer className="home-footer muted small">
         <span>© {new Date().getFullYear()} FIORA, Green Carthage by Elyes. Carthage, Tunisie.</span>
         <a className="social-link" href={facebook} target="_blank" rel="noreferrer"><SocialIcon name="facebook" size={18} />Facebook</a> <a className="social-link" href={instagram} target="_blank" rel="noreferrer"><SocialIcon name="instagram" size={18} />Instagram</a> <Link to="/entreprises">{t('Entreprises')}</Link> <Link to="/cadeaux">{t('Cadeaux')}</Link>
+        {/* crédit exigé par la licence de la photo du jardin (page de connexion) */}
+        <span>{t('Jardin de Carthage')} : <a href="https://commons.wikimedia.org/wiki/File:Villa_Romaine_de_Carthage(10).jpg" target="_blank" rel="noreferrer">Sinda BF</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>, {t('recadrée')}</span>
       </footer>
     </div>
   );

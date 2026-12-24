@@ -2296,9 +2296,17 @@ html[data-theme='dark'] .care-card.care-problems { border-inline-start: 5px soli
 .auth-scene .auth-page { grid-column: 1 / -1; width: 100%; }
 .auth-photo { margin: 0; position: relative; overflow: hidden; aspect-ratio: 3 / 5; border: 1px solid var(--trait); border-radius: 50% 50% var(--r-carte) var(--r-carte) / 18% 18% var(--r-carte) var(--r-carte); box-shadow: var(--ombre-carte); }
 .auth-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.auth-photo figcaption { position: absolute; inset: auto 0 0; display: grid; gap: 2px; padding: 48px 14px 12px; color: #fff; font-size: 0.75rem; line-height: 1.4; background: linear-gradient(transparent, rgba(11, 24, 38, 0.88) 55%); }
-.auth-photo strong { font-family: var(--police-titre); font-size: 1.1rem; }
-.auth-photo a { color: inherit; }
+.auth-photo figcaption { position: absolute; inset: auto 0 0; padding: 48px 14px 12px; color: #fff; font-family: var(--police-titre); font-weight: 700; font-size: 1.1rem; background: linear-gradient(transparent, rgba(11, 24, 38, 0.88) 55%); }
+@media (prefers-reduced-motion: no-preference) {
+  .auth-photo { animation: auth-arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .auth-photo.jardin { animation-delay: 0.2s; }
+  /* on s'approche du visage d'Hannibal ; le regard se promène dans le jardin */
+  .auth-photo.hannibal img { transform-origin: 50% 12%; animation: auth-approche 9s ease-in-out infinite alternate; }
+  .auth-photo.jardin img { scale: 1.16; animation: auth-promenade 11s ease-in-out infinite alternate; }
+  @keyframes auth-arrive { from { opacity: 0; translate: 0 40px; } }
+  @keyframes auth-approche { to { scale: 1.18; } }
+  @keyframes auth-promenade { from { translate: -6% 0; } to { translate: 6% 0; } }
+}
 @media (min-width: 1000px) {
   .auth-scene { grid-template-columns: minmax(0, 320px) minmax(400px, 460px) minmax(0, 320px); justify-content: center; gap: clamp(20px, 3vw, 44px); max-width: none; }
   .auth-scene > * { grid-row: 1; }

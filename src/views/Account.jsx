@@ -73,20 +73,11 @@ function LoginForms() {
       </div>
       <figure className="auth-photo hannibal">
         <img src="/images/connexion/hannibal.jpg" width="720" height="1200" alt={t('Statue d’Hannibal Barca, général de Carthage')} />
-        <figcaption>
-          <strong>{t('Hannibal Barca')}</strong>
-          <a href="https://commons.wikimedia.org/wiki/File:Hannibal_Slodtz_Louvre_MR2093.jpg" target="_blank" rel="noreferrer">S. Slodtz, Louvre · Photo : Jastrow</a>
-        </figcaption>
+        <figcaption>{t('Hannibal Barca')}</figcaption>
       </figure>
       <figure className="auth-photo jardin">
         <img src="/images/connexion/jardin-carthage.jpg" width="720" height="1200" alt={t('Jardin des villas romaines de Carthage, face à la mer')} />
-        <figcaption>
-          <strong>{t('Jardin de Carthage')}</strong>
-          <span>
-            <a href="https://commons.wikimedia.org/wiki/File:Villa_Romaine_de_Carthage(10).jpg" target="_blank" rel="noreferrer">Photo : Sinda BF</a>{' '}
-            (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>, {t('recadrée')})
-          </span>
-        </figcaption>
+        <figcaption>{t('Jardin de Carthage')}</figcaption>
       </figure>
     </div>
   );
