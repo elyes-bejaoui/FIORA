@@ -138,7 +138,6 @@ export default {
   "Se connecter": "تسجيل الدخول",
   "Créer un compte": "إنشاء حساب",
   "Statue d’Hannibal Barca, général de Carthage": "تمثال حنبعل برقا، قائد قرطاج",
-  "Hannibal Barca": "حنبعل برقا",
   "Jardin des villas romaines de Carthage, face à la mer": "حديقة الفيلات الرومانية بقرطاج، قبالة البحر",
   "Jardin de Carthage": "حديقة قرطاج",
   "recadrée": "تم قصّها",
