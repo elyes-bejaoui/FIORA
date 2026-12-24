@@ -2327,23 +2327,28 @@ html[data-theme='dark'] .care-card.care-problems { border-inline-start: 5px soli
 /* connexion et inscription */
 .auth-page { max-width: 460px; margin: clamp(20px, 5vw, 56px) auto; position: relative; }
 /* photos autour du formulaire : dessous sur mobile, de chaque côté sur grand écran */
-.auth-scene { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; align-items: center; max-width: 460px; margin: 0 auto; }
-.auth-scene .auth-page { grid-column: 1 / -1; width: 100%; }
-.auth-photo { margin: 0; position: relative; overflow: hidden; aspect-ratio: 3 / 5; border: 1px solid var(--trait); border-radius: 50% 50% var(--r-carte) var(--r-carte) / 18% 18% var(--r-carte) var(--r-carte); box-shadow: var(--ombre-carte); }
-.auth-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.auth-photo figcaption { position: absolute; inset: auto 0 0; padding: 48px 14px 12px; color: #fff; font-family: var(--police-titre); font-weight: 700; font-size: 1.1rem; background: linear-gradient(transparent, rgba(11, 24, 38, 0.88) 55%); }
+.auth-scene { --bord: calc(50% - 50vw); position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0 var(--bord); }
+.auth-scene .auth-page { grid-column: 1 / -1; position: relative; z-index: 1; width: min(100% - 28px, 460px); margin: 0 auto; }
+/* Photos sans cadre : leurs bords se fondent dans le fond de la page (positions physiques, identiques en arabe) */
+.auth-photo { margin: 0; position: relative; direction: ltr; height: 400px; --cote: right; }
+.auth-photo.jardin { --cote: left; }
+.auth-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; mask-image: linear-gradient(to var(--cote), #000 60%, transparent), linear-gradient(transparent, #000 22% 62%, transparent 96%); mask-composite: intersect; mask-repeat: no-repeat; }
+.auth-photo.jardin img { filter: sepia(0.22) saturate(0.85); }
+html[data-theme='dark'] .auth-photo img { filter: brightness(0.62) sepia(0.15); }
+.auth-photo figcaption { position: absolute; inset: auto 0 14px; text-align: center; color: var(--titre); font-family: var(--police-titre); font-weight: 700; font-size: 1.1rem; }
+@media (max-width: 1099px) { .auth-scene { direction: ltr; } .auth-scene .auth-page { direction: inherit; } [dir='rtl'] .auth-scene .auth-page { direction: rtl; } }
 @media (prefers-reduced-motion: no-preference) {
   .auth-photo { animation: auth-arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-  .auth-photo.jardin { animation-delay: 0.2s; }
-  main.content .auth-photo img { animation: none; } /* seul le cadre s'anime, à l'ouverture */
-  @keyframes auth-arrive { from { opacity: 0; translate: 0 40px; } }
+  .auth-photo.jardin { animation-delay: 0.2s; --depart: 50px; }
+  main.content .auth-photo img { animation: none; } /* seule la photo entière s'anime, à l'ouverture */
+  @keyframes auth-arrive { from { opacity: 0; translate: var(--depart, -50px) 0; } }
 }
-@media (min-width: 1000px) {
-  .auth-scene { grid-template-columns: minmax(0, 320px) minmax(400px, 460px) minmax(0, 320px); justify-content: center; gap: clamp(20px, 3vw, 44px); max-width: none; }
-  .auth-scene > * { grid-row: 1; }
-  .auth-scene .auth-page { grid-column: 2; }
-  .auth-photo.hannibal { grid-column: 1; }
-  .auth-photo.jardin { grid-column: 3; }
+@media (min-width: 1100px) {
+  .auth-scene { display: flex; align-items: center; margin-block: -18px -40px; min-height: max(720px, calc(100vh - var(--tete))); }
+  .auth-photo { position: absolute; inset-block: 0; left: -2px; width: 40vw; height: auto; clip-path: inset(0 2px); } /* le dernier pixel, mal fondu, laissait une ligne */
+  .auth-photo.jardin { left: auto; right: -2px; }
+  .auth-photo img { mask-image: linear-gradient(to var(--cote), #000 45%, transparent 92%), linear-gradient(#000 62%, transparent 97%); }
+  .auth-photo figcaption { bottom: 34px; font-size: 1.35rem; }
 }
 .auth-page::before { content: ''; display: block; width: 180px; aspect-ratio: 160 / 64; margin: 0 auto -6px; background: var(--m-rameau) center / contain no-repeat; }
 .auth-card, html[data-theme='dark'] .auth-card { border: 1px solid var(--trait); box-shadow: var(--ombre-carte); border-radius: 160px 160px var(--r-carte) var(--r-carte) / 70px 70px var(--r-carte) var(--r-carte); padding: 44px clamp(20px, 5vw, 36px) 32px; background: var(--surface); }
