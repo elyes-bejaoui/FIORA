@@ -993,7 +993,8 @@ function PacksTab({ data, reload }) {
             <span className="muted small">{pk.items.map((i) => `${i.qty}× ${i.plant_name}`).join(' · ')}{pk.is_coupe && ` — dans ${pk.pot.name}`}</span>
             <div><span className="price">{money(pk.price, cur)}</span> <span className="muted small">coût {money(pk.cost, cur)}</span></div>
             <span className={pk.profit < 0 ? 'neg' : 'pos'}>Bénéfice {money(pk.profit, cur)}</span>
-            {!pk.available && <span className="badge warn">Stock insuffisant</span>}
+            {pk.stock_qty > 0 && <span className="badge ok">{pk.stock_qty} déjà prête{pk.stock_qty > 1 ? 's' : ''}</span>}
+            {!pk.available && <span className="badge warn">{pk.stock_qty === 0 ? 'Épuisée' : 'Stock insuffisant'}</span>}
             <div className="row-btns tight">
               <button className="btn small-btn" onClick={() => setEditing(pk)}>✏️ Modifier</button>
               <Link className="btn small-btn" to={`/publications?pack=${pk.id}`}>📣</Link>

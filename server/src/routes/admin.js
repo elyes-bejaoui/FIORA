@@ -359,13 +359,16 @@ export default function adminRoutes(db) {
   };
   const validPack = (b) => b?.name?.trim() && Number(b.price) > 0 && Array.isArray(b.items) && b.items.length > 0 && !(Number(b.extra_cost) < 0);
 
+  // Création déjà montée : nombre de pièces prêtes ; vide = préparée à la commande
+  const readyStock = (v) => (v == null || v === '' ? null : Math.max(0, Math.floor(Number(v)) || 0));
+
   r.post('/packs', (req, res) => {
     if (!validPack(req.body)) return res.status(400).json({ error: 'Nom, prix et au moins une composition requis' });
     const { name, description, price, image_url, active = 1, featured = 0, items } = req.body;
     const id = db.transaction(() => {
       const potId = sharedPot(req.body);
-      const id = db.prepare('INSERT INTO packs (name, description, price, image_url, active, featured, pot_id, extra_cost) VALUES (?,?,?,?,?,?,?,?)')
-        .run(name.trim(), description || null, Number(price), image_url || null, active ? 1 : 0, featured ? 1 : 0, potId, potId ? Number(req.body.extra_cost) || 0 : 0).lastInsertRowid;
+      const id = db.prepare('INSERT INTO packs (name, description, price, image_url, active, featured, pot_id, extra_cost, stock_qty) VALUES (?,?,?,?,?,?,?,?,?)')
+        .run(name.trim(), description || null, Number(price), image_url || null, active ? 1 : 0, featured ? 1 : 0, potId, potId ? Number(req.body.extra_cost) || 0 : 0, readyStock(req.body.stock_qty)).lastInsertRowid;
       savePackItems(id, items, potId);
       return id;
     })();
@@ -377,8 +380,8 @@ export default function adminRoutes(db) {
     const { name, description, price, image_url, active = 1, featured = 0, items } = req.body;
     db.transaction(() => {
       const potId = sharedPot(req.body);
-      db.prepare('UPDATE packs SET name = ?, description = ?, price = ?, image_url = ?, active = ?, featured = ?, pot_id = ?, extra_cost = ? WHERE id = ?')
-        .run(name.trim(), description || null, Number(price), image_url || null, active ? 1 : 0, featured ? 1 : 0, potId, potId ? Number(req.body.extra_cost) || 0 : 0, req.params.id);
+      db.prepare('UPDATE packs SET name = ?, description = ?, price = ?, image_url = ?, active = ?, featured = ?, pot_id = ?, extra_cost = ?, stock_qty = ? WHERE id = ?')
+        .run(name.trim(), description || null, Number(price), image_url || null, active ? 1 : 0, featured ? 1 : 0, potId, potId ? Number(req.body.extra_cost) || 0 : 0, readyStock(req.body.stock_qty), req.params.id);
       savePackItems(Number(req.params.id), items, potId);
     })();
     res.json({ ok: true });

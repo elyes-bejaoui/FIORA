@@ -282,7 +282,7 @@ export default function Gifts() {
                     {pk.image_url ? <img src={pk.image_url} alt="" className="compo-photo" style={{ height: 220 }} /> : <PackCollage pack={pk} data={data} height={220} />}
                   </div>
                   <div className="gift-body">
-                    <h3>{pk.name}</h3>
+                    <h3>{t(pk.name)}</h3>
                     <p className="muted small">{pk.items.map((it) => it.plant_name).join(', ')}</p>
                     <p className="gift-price"><strong>{money(pk.price, data.currency)}</strong></p>
                   </div>

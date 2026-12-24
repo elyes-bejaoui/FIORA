@@ -473,7 +473,7 @@ function PackCard({ pk, data, cart }) {
     <div className="pack-card">
       <Link to={`/pack/${pk.id}`} className="plain">
         {pk.image_url ? <img src={pk.image_url} alt="" className="compo-photo" style={{ height: 150 }} /> : <PackCollage pack={pk} data={data} height={150} />}
-        <strong>{pk.name}</strong>
+        <strong>{t(pk.name)}</strong>
       </Link>
       {pk.is_coupe && <span className="muted small">{pk.items.map((i) => `${i.qty > 1 ? `${i.qty}× ` : ''}${i.plant_name}`).join(' · ')}</span>}
       <div>

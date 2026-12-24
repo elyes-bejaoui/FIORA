@@ -74,7 +74,7 @@ const order = (extra = {}, token = client.token) =>
 test('une base neuve se crée en entier', () => {
   const count = (t) => db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n;
   assert.ok(count('plants') > 100 && count('pots') > 40 && count('packs') > 5);
-  assert.equal(db.prepare("SELECT value FROM settings WHERE key = 'data_version'").get().value, '19');
+  assert.equal(db.prepare("SELECT value FROM settings WHERE key = 'data_version'").get().value, '20');
 });
 
 test('les routes publiques et admin répondent', async () => {
@@ -207,4 +207,23 @@ test('cadeau : le message et la date de livraison sont gardés, une mauvaise dat
   assert.equal(seen.delivery_date, tunisDay(1));
   for (const d of [tunisDay(0), '2020-02-14', '2027-02-31', 'demain', tunisDay(400)]) assert.equal((await order({ delivery_date: d })).status, 400, d);
   assert.equal((await order({ delivery_date: '' })).status, 201);
+});
+
+test('Elyssa : une pièce déjà montée se vend une fois, sans toucher au stock des plantes', async () => {
+  const find = async () => (await call('GET', '/api/catalog')).data.packs.find((p) => p.name === 'Elyssa');
+  const plants = () => db.prepare('SELECT SUM(stock_qty) AS n FROM plants').get().n;
+  const status = (id, s) => call('PATCH', `/api/admin/orders/${id}`, { token: admin.token, body: { status: s } });
+  const pk = await find();
+  assert.equal(pk.price, 70);
+  assert.equal(pk.available, true);
+  assert.equal((await order({ items: [{ pack_id: pk.id, qty: 2 }] })).status, 400);
+  const before = plants();
+  const { id, total } = (await order({ items: [{ pack_id: pk.id, qty: 1 }] })).data;
+  assert.equal(total, 70);
+  await status(id, 'confirmée');
+  assert.equal((await find()).available, false);
+  assert.equal((await order({ items: [{ pack_id: pk.id, qty: 1 }] })).status, 400);
+  assert.equal(plants(), before);
+  await status(id, 'annulée');
+  assert.equal((await find()).available, true);
 });

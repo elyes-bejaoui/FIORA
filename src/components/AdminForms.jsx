@@ -282,7 +282,8 @@ export function PackForm({ pack, data, onClose, onSaved }) {
   const cost = coupe ? coupeCost : p.items.reduce((s, it) => s + (combo(it)?.cost || 0) * it.qty, 0);
   const separate = coupe ? 0 : p.items.reduce((s, it) => s + (combo(it)?.price || 0) * it.qty, 0);
   const profit = Number(p.price || 0) - cost;
-  const notInShop = coupe ? p.items.map(plantOf).filter((x) => x && !x.in_shop) : [];
+  const ready = p.stock_qty != null && p.stock_qty !== ''; // déjà montée : le stock des plantes ne compte pas
+  const notInShop = coupe && !ready ? p.items.map(plantOf).filter((x) => x && !x.in_shop) : [];
   const setItem = (i, k, v) => setP({ ...p, items: p.items.map((it, j) => (j === i ? { ...it, [k]: Number(v) } : it)) });
 
   const save = async (e) => {
@@ -301,6 +302,7 @@ export function PackForm({ pack, data, onClose, onSaved }) {
         <div className="form-grid">
           <label>Nom *<input required value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} placeholder="Pack découverte, Coffret cadeau…" /></label>
           <label>Prix du pack (DT) *<input required type="number" step="0.5" min="1" value={p.price} onChange={(e) => setP({ ...p, price: e.target.value })} /></label>
+          <label>Déjà prête à la maison : nombre de pièces (vide = préparée à la commande)<input type="number" min="0" value={p.stock_qty ?? ''} onChange={(e) => setP({ ...p, stock_qty: e.target.value })} /></label>
           <label className="toggle"><input type="checkbox" checked={!!p.active} onChange={(e) => setP({ ...p, active: e.target.checked ? 1 : 0 })} /> Visible par les clients</label>
           <label className="toggle"><input type="checkbox" checked={!!p.featured} onChange={(e) => setP({ ...p, featured: e.target.checked ? 1 : 0 })} /> Mis en avant</label>
         </div>

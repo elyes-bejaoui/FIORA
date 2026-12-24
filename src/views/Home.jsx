@@ -180,7 +180,7 @@ export default function Home() {
                 <div className="home-card-visual">
                   {pk.image_url ? <img src={pk.image_url} alt="" className="compo-photo" style={{ height: 180 }} /> : <PackCollage pack={pk} data={data} height={180} />}
                 </div>
-                <strong>{pk.name}</strong>
+                <strong>{t(pk.name)}</strong>
                 <span className="muted small">{pk.items.map((i) => i.plant_name).join(', ')}</span>
                 <div className="home-card-foot">
                   <span className="price">{money(pk.price, data.currency)}</span>

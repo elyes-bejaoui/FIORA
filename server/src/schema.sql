@@ -167,6 +167,7 @@ CREATE TABLE IF NOT EXISTS packs (
   pot_id       INTEGER REFERENCES pots(id) ON DELETE SET NULL, -- rempli = COUPE MIXTE (toutes les plantes dans ce pot)
   extra_cost   REAL    NOT NULL DEFAULT 0,  -- coupe : sable, gravier, déco en plus du terreau
   featured     INTEGER NOT NULL DEFAULT 0,
+  stock_qty    INTEGER,           -- création déjà montée : pièces prêtes ; vide = préparée à la commande avec le stock des plantes
   created_at   TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 

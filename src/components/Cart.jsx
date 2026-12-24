@@ -201,12 +201,12 @@ export function CartModal({ data, cart, setQty, clear, onClose }) {
             {lines.map((l) => (
               <li key={l.pack_id ? `pk${l.pack_id}` : `${l.plant_id}-${l.pot_id}`}>
                 {l.pack ? (
-                  <span className="pack-icon"><Icon name="gift" size={34} /></span>
+                  l.pack.image_url ? <img src={l.pack.image_url} alt="" className="compo-photo" style={{ height: 64, width: 64 }} /> : <span className="pack-icon"><Icon name="gift" size={34} /></span>
                 ) : (
                   <CompositionImage combo={l.combo} plant={l.plant} pot={l.pot} height={64} />
                 )}
                 <div className="grow">
-                  <strong>{l.pack ? l.pack.name : pname(l.plant)}</strong>
+                  <strong>{l.pack ? t(l.pack.name) : pname(l.plant)}</strong>
                   <div className="muted small">{l.pack ? l.pack.items.map((x) => x.plant_name).join(' · ') : l.pot.name}</div>
                   <div className="price small">{money(l.price, data.currency)}</div>
                 </div>

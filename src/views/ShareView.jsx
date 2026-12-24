@@ -113,13 +113,14 @@ export function SharePack() {
       </div>
       <div className="share-info">
         <p className="muted small">FIORA · {pk.is_coupe ? t('Coupe mixte') : t('Pack')}</p>
-        <h1>{pk.name}</h1>
+        <h1>{t(pk.name)}</h1>
+        {pk.stock_qty === 1 && <span className="badge warn">{t('Dernière pièce')}</span>}
         <div className="preview-price">
           {money(pk.price, data.currency)}{' '}
           {pk.separate_price > pk.price && <s className="muted small">{money(pk.separate_price, data.currency)}</s>}
         </div>
         {pk.separate_price > pk.price && <span className="badge ok">{t('Tu économises {montant}', { montant: money(pk.separate_price - pk.price, data.currency) })}</span>}
-        {pk.description && <p>{pk.description}</p>}
+        {pk.description && <p>{t(pk.description)}</p>}
         {pk.is_coupe && <p className="small">{t('Toutes les plantes dans :')} <strong>{pk.pot.name}</strong></p>}
         <ul className="pack-items">
           {pk.items.map((it) => {

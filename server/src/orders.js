@@ -64,7 +64,7 @@ export function listPacks(db, ctx, { activeOnly = true } = {}) {
         cost_parts: parts,
         profit: round2(pk.price - parts.total),
         separate_price: 0,
-        available: lines.length > 0 && lines.every((l) => l.in_stock) && (shared.stock_qty == null || shared.stock_qty >= 1),
+        available: pk.stock_qty != null ? pk.stock_qty > 0 : lines.length > 0 && lines.every((l) => l.in_stock) && (shared.stock_qty == null || shared.stock_qty >= 1),
       };
     }
     const cost = round2(lines.reduce((s, l) => s + l.cost * l.qty, 0));
@@ -78,7 +78,7 @@ export function listPacks(db, ctx, { activeOnly = true } = {}) {
       cost,
       profit: round2(pk.price - cost),
       separate_price: separate, // prix si acheté séparément
-      available: lines.length > 0 && lines.every((l) => l.in_stock),
+      available: pk.stock_qty != null ? pk.stock_qty > 0 : lines.length > 0 && lines.every((l) => l.in_stock),
     };
   });
 }
@@ -94,6 +94,7 @@ export function priceOrder(db, items, { gift_wrap = false } = {}) {
   const lines = [];
   const needPlants = new Map();
   const needPots = new Map();
+  const needReady = new Map(); // créations déjà montées : elles ont leur propre stock
   const needPot = (id, q) => needPots.set(id, (needPots.get(id) || 0) + q);
 
   for (const it of items) {
@@ -101,11 +102,16 @@ export function priceOrder(db, items, { gift_wrap = false } = {}) {
     if (it.pack_id) {
       const pk = packs.find((p) => p.id === Number(it.pack_id));
       if (!pk) throw new Error('Pack indisponible');
-      const contents = pk.is_coupe
+      const ready = pk.stock_qty != null;
+      const contents = ready ? [] : pk.is_coupe
         ? [...pk.items.map(({ plant_id, qty: q }) => ({ plant_id, qty: q })), { pot_id: pk.pot.id, qty: 1 }] // un seul pot pour toute la coupe
         : pk.items.map(({ plant_id, pot_id, qty: q }) => ({ plant_id, pot_id, qty: q }));
       const desc = pk.items.map((l) => `${l.qty}× ${l.plant_name}`).join(', ');
-      lines.push({ type: 'pack', pack_id: pk.id, plant: pk.name, pot: pk.is_coupe ? `${pk.pot.name} : ${desc}` : desc, price: pk.price, cost: pk.cost, qty, contents });
+      lines.push({ type: 'pack', pack_id: pk.id, plant: pk.name, pot: pk.is_coupe ? `${pk.pot.name} : ${desc}` : desc, price: pk.price, cost: pk.cost, qty, contents, ready });
+      if (ready) {
+        needReady.set(pk, (needReady.get(pk) || 0) + qty);
+        continue;
+      }
       for (const l of pk.items) needPlants.set(l.plant_id, (needPlants.get(l.plant_id) || 0) + l.qty * qty);
       for (const c of contents) if (c.pot_id) needPot(c.pot_id, c.qty * qty);
     } else {
@@ -115,6 +121,10 @@ export function priceOrder(db, items, { gift_wrap = false } = {}) {
       needPlants.set(c.plant_id, (needPlants.get(c.plant_id) || 0) + qty);
       needPot(c.pot_id, qty);
     }
+  }
+
+  for (const [pk, need] of needReady) {
+    if (pk.stock_qty < need) throw new Error(`Stock insuffisant pour « ${pk.name} » (reste ${pk.stock_qty})`);
   }
 
   // Vérifie le stock des plantes
@@ -182,6 +192,8 @@ export function syncStock(db, orderId) {
     // Les pots « sur commande » (stock vide) ne sont pas comptés
     const upPot = db.prepare('UPDATE pots SET stock_qty = MAX(0, stock_qty + ?) WHERE id = ? AND stock_qty IS NOT NULL');
     for (const [id, q] of pots) upPot.run(sign * q, id);
+    const upReady = db.prepare('UPDATE packs SET stock_qty = MAX(0, stock_qty + ?) WHERE id = ? AND stock_qty IS NOT NULL');
+    for (const l of JSON.parse(o.items)) if (l.ready) upReady.run(sign * l.qty, l.pack_id);
     db.prepare('UPDATE orders SET stock_applied = ? WHERE id = ?').run(shouldApply ? 1 : 0, o.id);
   })();
 }

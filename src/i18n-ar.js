@@ -701,4 +701,6 @@ export default {
   "Message pour FIORA": "رسالة إلى FIORA",
   "Heure, adresse, précisions…": "الساعة، العنوان، تفاصيل…",
   "Choisis une date de livraison à partir de demain": "اختر تاريخ تسليم ابتداءً من الغد",
+  "Elyssa": "عليسة",
+  "Notre première création faite main, alors on lui a donné un nom de chez nous : celui d’Elyssa, la fondatrice de Carthage. Des succulentes, du marbre blanc, des pierres de mer : un petit jardin à poser où tu veux.": "أول حاجة نخدموها بيدينا، وحبّينا نعطيوها اسم من عندنا: عليسة، اللي بنات قرطاج. نباتات عصارية ورخام أبيض وحجر بحر: جنينة صغيرة تحطها وين تحب.",
 };

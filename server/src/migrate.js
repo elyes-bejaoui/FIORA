@@ -53,7 +53,7 @@ const COLUMNS = {
     ready_mail_at: 'TEXT',
   },
   expenses: { unit: 'TEXT' }, // unité de la quantité : kg, sac, pièce…
-  packs: { pot_id: 'INTEGER REFERENCES pots(id) ON DELETE SET NULL', extra_cost: 'REAL NOT NULL DEFAULT 0' }, // coupes mixtes
+  packs: { pot_id: 'INTEGER REFERENCES pots(id) ON DELETE SET NULL', extra_cost: 'REAL NOT NULL DEFAULT 0', stock_qty: 'INTEGER' }, // coupes mixtes, créations déjà montées
 };
 
 export function migrate(db) {
@@ -83,6 +83,7 @@ export function migrate(db) {
   if (version < 17) migrateV17(db);
   if (version < 18) migrateV18(db);
   if (version < 19) migrateV19(db);
+  if (version < 20) migrateV20(db);
 
   // Réglages ajoutés après coup (liens réseaux sociaux de la page d'accueil)
   const setting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
@@ -409,6 +410,25 @@ function migrateV19(db) {
     db.prepare("INSERT INTO settings (key, value) VALUES ('data_version', '19') ON CONFLICT(key) DO UPDATE SET value = '19'").run();
   })();
   console.log(`🌵 Plantes grasses : ${n.plants} plantes au dictionnaire, ${n.pots} pots coupe, ${n.coupes} compositions (coupes mixtes).`);
+}
+
+// v20 : Elyssa, première création faite main (une pièce déjà montée, modifiable dans Coûts → Packs & coupes)
+function migrateV20(db) {
+  db.transaction(() => {
+    const id = (table, name) => db.prepare(`SELECT id FROM ${table} WHERE name = ?`).get(name)?.id;
+    const pot = id('pots', 'Coupe émaillée — Blanc');
+    const items = [['Echeveria', 2], ['Jade Gollum', 1], ['Haworthia', 1]].map(([name, qty]) => [id('plants', name), qty]).filter(([plant]) => plant);
+    if (pot && items.length && !id('packs', 'Elyssa')) {
+      const pack = db.prepare('INSERT INTO packs (name, description, price, image_url, active, featured, pot_id, extra_cost, stock_qty) VALUES (?,?,70,?,1,1,?,3,1)').run(
+        'Elyssa',
+        'Notre première création faite main, alors on lui a donné un nom de chez nous : celui d’Elyssa, la fondatrice de Carthage. Des succulentes, du marbre blanc, des pierres de mer : un petit jardin à poser où tu veux.',
+        '/images/packs/elyssa.jpg', pot
+      ).lastInsertRowid;
+      const ins = db.prepare('INSERT INTO pack_items (pack_id, plant_id, pot_id, qty) VALUES (?,?,?,?)');
+      for (const [plant, qty] of items) ins.run(pack, plant, pot, qty);
+    }
+    db.prepare("INSERT INTO settings (key, value) VALUES ('data_version', '20') ON CONFLICT(key) DO UPDATE SET value = '20'").run();
+  })();
 }
 
 // v14 : le basilic est cultivé comme annuelle en Tunisie (on le ressème chaque printemps)
