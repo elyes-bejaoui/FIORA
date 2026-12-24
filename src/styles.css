@@ -2300,12 +2300,8 @@ html[data-theme='dark'] .care-card.care-problems { border-inline-start: 5px soli
 @media (prefers-reduced-motion: no-preference) {
   .auth-photo { animation: auth-arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
   .auth-photo.jardin { animation-delay: 0.2s; }
-  /* on s'approche du visage d'Hannibal ; le regard se promène dans le jardin */
-  .auth-photo.hannibal img { transform-origin: 50% 12%; animation: auth-approche 9s ease-in-out infinite alternate; }
-  .auth-photo.jardin img { scale: 1.16; animation: auth-promenade 11s ease-in-out infinite alternate; }
+  main.content .auth-photo img { animation: none; } /* seul le cadre s'anime, à l'ouverture */
   @keyframes auth-arrive { from { opacity: 0; translate: 0 40px; } }
-  @keyframes auth-approche { to { scale: 1.18; } }
-  @keyframes auth-promenade { from { translate: -6% 0; } to { translate: 6% 0; } }
 }
 @media (min-width: 1000px) {
   .auth-scene { grid-template-columns: minmax(0, 320px) minmax(400px, 460px) minmax(0, 320px); justify-content: center; gap: clamp(20px, 3vw, 44px); max-width: none; }
