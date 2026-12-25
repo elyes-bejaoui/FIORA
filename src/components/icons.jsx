@@ -8,6 +8,15 @@ const PATHS = {
   gift: <path d="M4 9h16v4H4zM5.5 13v8h13v-8M12 9v12M12 9C9 9 7 8 7 6s3-3 5 3c2-6 5-5 5-3s-2 3-5 3Z" />,
   camera: <path d="M4 8h4l1.500-3h5L16 8h4v11H4zM12 16.500a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400Z" />,
   chart: <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" />,
+  box: <path d="m12 3 8 4v10l-8 4-8-4V7l8-4ZM4 7l8 4 8-4M12 11v10" />,
+  wallet: <path d="M4 7h15v13H4zM4 7l11-4v4M19 11.500h-5v4h5" />,
+  tag: <path d="M4 4h8l8.500 8.500-8 8L4 12V4ZM8 8h.01" />,
+  grid: <path d="M4 4h16v16H4zM4 9.500h16M4 15h16M9.500 4v16M15 4v16" />,
+  leaf: <path d="M5 19C4 10 9 4 20 4c0 11-6 16-15 15ZM5 19l8-8" />,
+  heart: <path d="M12 20C6 16 4 12.500 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 3.500-2 7-8 11Z" />,
+  building: <path d="M6 21V4h12v17M3 21h18M10 8h.01M14 8h.01M10 12h.01M14 12h.01M10 21v-4h4v4" />,
+  sliders: <path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4" />,
+  megaphone: <path d="M4 10v4h4l10 5V5L8 10H4ZM8 14l1 6h3l-1-4.500" />,
   shield: <path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3Z" />,
 };
 

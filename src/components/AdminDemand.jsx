@@ -116,7 +116,7 @@ export function BusinessTab({ currency }) {
 
   return (
     <section>
-      <div className="stats">
+      <div className="kpis">
         <div className="stat"><span>Demandes à traiter</span><strong>{rows.filter((r) => !['signe', 'perdu'].includes(r.status)).length}</strong></div>
         <div className="stat"><span>Contrats signés</span><strong>{signed.length}</strong></div>
         <div className="stat accent"><span>Revenu mensuel des contrats</span><strong>{money(monthly, currency)}</strong></div>

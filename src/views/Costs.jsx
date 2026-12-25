@@ -7,38 +7,25 @@ import ShareButton from '../components/Share.jsx';
 import GiftCardPrint from '../components/GiftCardPrint.jsx';
 import { PackCollage } from './ShareView.jsx';
 import Modal from '../components/Modal.jsx';
+import Icon from '../components/icons.jsx';
 import PotPreview, { CompositionImage, PlantThumb } from '../components/PotPreview.jsx';
 import { PlantForm, PotForm, PhotoInput, PackForm } from '../components/AdminForms.jsx';
 import { DemandTab, BusinessTab } from '../components/AdminDemand.jsx';
 
-const TABS = [
-  ['sales', '📈 Ventes'],
-  ['finance', '💸 Achats & caisse'],
-  ['combos', '💰 Combinaisons'],
-  ['matrix', '🔢 Tableau croisé'],
-  ['plants', '🌿 Plantes'],
-  ['pots', '🏺 Pots'],
-  ['packs', '🎁 Packs & coupes'],
-  ['demand', '🔥 Plantes demandées'],
-  ['business', '🏢 Entreprises'],
-  ['settings', '⚙️ Réglages'],
-];
-
-// Menu de gauche : les onglets rangés par thème
-const LABELS = { orders: '📦 Commandes', ...Object.fromEntries(TABS) };
+// Menu de gauche : [clé, libellé, icône], rangés par thème
 const NAV_GROUPS = [
-  { title: 'Suivi', items: ['orders', 'sales', 'finance'] },
-  { title: 'Prix & marges', items: ['combos', 'matrix'] },
-  { title: 'Catalogue', items: ['plants', 'pots', 'packs'] },
-  { title: 'Clients', items: ['demand', 'business'] },
-  { title: 'Boutique', items: ['settings'] },
+  { title: 'Suivi', items: [['sales', 'Ventes', 'chart'], ['orders', 'Commandes', 'bag'], ['stock', 'Stock', 'box'], ['finance', 'Achats & caisse', 'wallet']] },
+  { title: 'Prix & marges', items: [['combos', 'Combinaisons', 'tag'], ['matrix', 'Tableau croisé', 'grid']] },
+  { title: 'Catalogue', items: [['plants', 'Plantes', 'leaf'], ['pots', 'Pots', 'pot'], ['packs', 'Packs & coupes', 'gift']] },
+  { title: 'Clients', items: [['demand', 'Plantes demandées', 'heart'], ['business', 'Entreprises', 'building']] },
+  { title: 'Boutique', items: [['settings', 'Réglages', 'sliders']] },
 ];
+const TITLES = Object.fromEntries(NAV_GROUPS.flatMap((g) => g.items));
 
 export default function Costs() {
   return <CostsDashboard />;
 }
 
-// ---------- Alerte de stock : regroupée par plante, lisible d'un coup d'œil ----------
 // Même calcul que le serveur (costParts dans server/src/pricing.js), pour les aperçus.
 const signed = (n, cur) => `${n > 0 ? '+' : ''}${money(n, cur)}`; // une perte s'affiche « -3 », pas « +-3 »
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -54,78 +41,80 @@ function splitName(name) {
   return [m[1].trim(), (m[2] || m[3] || m[4] || '').trim()];
 }
 
-function groupStock(items, icon) {
+// ---------- Onglet Stock : une ligne par produit et par état, les épuisés d'abord ----------
+const isOut = (x) => x.stock_qty <= 0;
+
+function groupStock(items) {
   const map = new Map();
   for (const it of items) {
     const [base, variant] = splitName(it.name);
-    if (!map.has(base)) map.set(base, { base, icon: it.emoji || icon, items: [] });
-    map.get(base).items.push({ ...it, variant });
+    const key = `${base}|${isOut(it)}`;
+    if (!map.has(key)) map.set(key, { key, base, out: isOut(it), items: [] });
+    map.get(key).items.push({ ...it, variant });
   }
-  // les groupes avec le plus d'épuisés d'abord
-  return [...map.values()].sort((a, b) => b.items.filter((x) => !x.stock_qty).length - a.items.filter((x) => !x.stock_qty).length || a.base.localeCompare(b.base));
+  return [...map.values()].sort((a, b) => b.out - a.out || b.items.length - a.items.length || a.base.localeCompare(b.base));
 }
 
-function StockAlert({ low, onOpen }) {
-  const [open, setOpen] = useState(() => {
-    try { return localStorage.getItem('fiora-stock-open') !== '0'; } catch { return true; }
-  });
+function variantText({ out, items }) {
+  if (items.length === 1 && !items[0].variant) return '—';
+  return items.map((x) => `${x.variant || 'modèle de base'}${out || items.length === 1 ? '' : ` (${x.stock_qty})`}`).join(', ');
+}
+
+function StockTab({ data, onOpen }) {
   const [only, setOnly] = useState('all'); // all | out | low
+  const cur = data.settings.currency;
+  const low = data.low_stock;
   const all = [...low.plants, ...low.pots];
-  if (!all.length) return null;
-  const out = all.filter((x) => !x.stock_qty).length;
-  const few = all.length - out;
-  const toggle = () => {
-    setOpen(!open);
-    try { localStorage.setItem('fiora-stock-open', open ? '0' : '1'); } catch {}
-  };
-  const keep = (x) => only === 'all' || (only === 'out' ? !x.stock_qty : x.stock_qty > 0);
+  const out = all.filter(isOut).length;
+  const keep = (x) => only === 'all' || (only === 'out') === isOut(x);
   const sections = [
-    ['plants', '🌿 Plantes', groupStock(low.plants.filter(keep), '🌿')],
-    ['pots', '🏺 Pots', groupStock(low.pots.filter(keep), '🏺')],
+    ['plants', 'Plantes', groupStock(low.plants.filter(keep))],
+    ['pots', 'Pots', groupStock(low.pots.filter(keep))],
   ].filter(([, , g]) => g.length);
 
   return (
-    <section className="stock-alert">
-      <div className="stock-head">
-        <strong>⚠️ Stock à surveiller</strong>
-        <button className={only === 'out' ? 'stock-count out active' : 'stock-count out'} onClick={() => setOnly(only === 'out' ? 'all' : 'out')}>
-          ● {out} épuisé{out > 1 ? 's' : ''}
-        </button>
-        {few > 0 && (
-          <button className={only === 'low' ? 'stock-count low active' : 'stock-count low'} onClick={() => setOnly(only === 'low' ? 'all' : 'low')}>
-            ● {few} presque fini{few > 1 ? 's' : ''} (≤ {low.threshold})
-          </button>
-        )}
-        <button className="link-btn stock-toggle" onClick={toggle}>{open ? 'Réduire ▴' : 'Voir la liste ▾'}</button>
+    <section>
+      <div className="kpis four">
+        <Stat label="Plantes en stock" value={data.stats.plants_in_stock} />
+        <Stat label="Valeur d’achat des plantes" value={money(data.stats.plant_stock_value, cur)} />
+        <Stat label="Valeur des pots" value={money(data.stats.pot_stock_value, cur)} />
+        <Stat label="Bénéfice potentiel" value={money(data.stats.potential_profit, cur)} accent />
       </div>
 
-      {open && (
-        <div className="stock-sections">
-          {sections.map(([key, title, groups]) => (
-            <div key={key} className="stock-section">
-              <div className="stock-section-title">
-                <span>{title}</span>
-                <button className="link-btn" onClick={() => onOpen(key)}>Gérer →</button>
-              </div>
-              <div className="stock-rows">
-                {groups.map((g) => (
-                  <div key={g.base} className="stock-row">
-                    <span className="stock-name"><span className="stock-ico">{g.icon}</span>{g.base}</span>
-                    <span className="stock-pills">
-                      {g.items.map((it) => (
-                        <span key={it.id} className={it.stock_qty ? 'stock-pill low' : 'stock-pill out'} title={it.name}>
-                          {it.variant || (it.stock_qty ? 'reste' : 'épuisé')}
-                          {it.stock_qty ? <b>{it.stock_qty}</b> : null}
-                        </span>
-                      ))}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+      <div className="stock-bar">
+        <h3>À réapprovisionner</h3>
+        <div className="segmented">
+          {[['all', 'Tous', all.length], ['out', 'Épuisés', out], ['low', `Stock faible (≤ ${low.threshold})`, all.length - out]].map(([k, label, n]) => (
+            <button key={k} className={only === k ? 'on' : ''} aria-pressed={only === k} onClick={() => setOnly(k)}>{label} · {n}</button>
           ))}
         </div>
-      )}
+      </div>
+
+      {sections.length === 0 && <p className="muted">Rien à réapprovisionner ici.</p>}
+      {sections.map(([key, title, groups]) => (
+        <div key={key} className="stock-card">
+          <div className="stock-card-head">
+            <h4>{title}</h4>
+            <button className="link-btn" onClick={() => onOpen(key)}>Gérer les {title.toLowerCase()} →</button>
+          </div>
+          <table className="stock-table">
+            <thead><tr><th>Produit</th><th>Variantes concernées</th><th>État</th></tr></thead>
+            <tbody>
+              {groups.map((g) => (
+                <tr key={g.key}>
+                  <th scope="row">{g.base}</th>
+                  <td>{variantText(g)}</td>
+                  <td>
+                    <span className={g.out ? 'stock-state out' : 'stock-state low'}>
+                      {g.out ? 'Épuisé' : `Reste ${g.items.reduce((n, x) => n + x.stock_qty, 0)}`}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
     </section>
   );
 }
@@ -144,53 +133,47 @@ function CostsDashboard() {
   if (error && !data) return <div className="notice danger">{error}</div>;
   if (!data) return <div className="loading">Calcul des coûts…</div>;
   const cur = data.settings.currency;
+  const outCount = [...data.low_stock.plants, ...data.low_stock.pots].filter(isOut).length;
+  const counts = {
+    orders: [data.stats.new_orders, 'nouvelles commandes'],
+    stock: [outCount, 'produits épuisés'],
+  };
 
   return (
     <div>
-      <section className="hero row">
+      <section className="hero row costs-head">
         <div>
           <h1>Coûts & marges</h1>
-          <p>
-            Coût réel = plante + pot + {money(data.settings.substrate_cost, cur)} terreau/cailloux{data.settings.packaging_cost > 0 ? ` + ${money(data.settings.packaging_cost, cur)} emballage` : ''} + {data.settings.overhead_pct} % transport et pertes{data.settings.labor_cost > 0 ? ` + ${money(data.settings.labor_cost, cur)} de ton temps` : ''}. Bénéfice = prix de vente − coût réel.
-          </p>
+          <details>
+            <summary>Comment le coût est calculé</summary>
+            <p>Coût réel = plante + pot + {money(data.settings.substrate_cost, cur)} terreau/cailloux{data.settings.packaging_cost > 0 ? ` + ${money(data.settings.packaging_cost, cur)} emballage` : ''} + {data.settings.overhead_pct} % transport et pertes{data.settings.labor_cost > 0 ? ` + ${money(data.settings.labor_cost, cur)} de ton temps` : ''}. Bénéfice = prix de vente − coût réel.</p>
+          </details>
         </div>
         <div className="row-btns">
-          <Link to="/publications" className="btn">📣 Publications</Link>
-          <Link to="/etiquettes" className="btn">🏷️ Étiquettes QR</Link>
+          <Link to="/publications" className="btn"><Icon name="megaphone" size={18} /> Publications</Link>
+          <Link to="/etiquettes" className="btn"><Icon name="tag" size={18} /> Étiquettes QR</Link>
         </div>
       </section>
-
-      <StockAlert low={data.low_stock} onOpen={(t) => setTab(t)} />
-
-      <div className="stats">
-        <Stat label="Plantes en stock" value={data.stats.plants_in_stock} />
-        <Stat label="Valeur d’achat des plantes" value={money(data.stats.plant_stock_value, cur)} />
-        <Stat label="Valeur des pots en stock" value={money(data.stats.pot_stock_value, cur)} />
-        <Stat label="Bénéfice potentiel du stock" value={money(data.stats.potential_profit, cur)} accent />
-        <Stat label="Nouvelles commandes" value={data.stats.new_orders} onClick={() => setTab('orders')} />
-        <Stat label="Comptes clients" value={data.stats.users} />
-      </div>
 
       <div className="costs-layout">
         <nav className="costs-nav" aria-label="Sections">
           {NAV_GROUPS.map((g) => (
             <div key={g.title} className="costs-nav-group">
               <h4>{g.title}</h4>
-              {g.items.map((k) => {
-                const [icon, ...rest] = LABELS[k].split(' ');
-                return (
-                  <button key={k} className={tab === k ? 'costs-nav-item active' : 'costs-nav-item'} onClick={() => setTab(k)}>
-                    <span className="cn-icon">{icon}</span>
-                    <span className="cn-label">{rest.join(' ')}</span>
-                    {k === 'orders' && data.stats.new_orders > 0 && <span className="cn-count">{data.stats.new_orders}</span>}
-                  </button>
-                );
-              })}
+              {g.items.map(([k, label, icon]) => (
+                <button key={k} className={tab === k ? 'costs-nav-item active' : 'costs-nav-item'} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>
+                  <span className="cn-icon"><Icon name={icon} size={20} /></span>
+                  <span className="cn-label">{label}</span>
+                  {counts[k]?.[0] > 0 && <span className={`cn-count ${k}`} title={`${counts[k][0]} ${counts[k][1]}`}>{counts[k][0]}</span>}
+                </button>
+              ))}
             </div>
           ))}
         </nav>
 
         <div className="costs-main">
+          <h2 className="costs-title">{TITLES[tab]}</h2>
+          {tab === 'stock' && <StockTab data={data} onOpen={setTab} />}
           {tab === 'sales' && <SalesTab currency={cur} />}
           {tab === 'orders' && <OrdersTab currency={cur} reload={load} data={data} />}
           {tab === 'finance' && <FinanceTab data={data} reload={load} />}
@@ -765,17 +748,17 @@ function SettingsTab({ data, reload }) {
         <p className="muted small">Mets une valeur à ton temps (ex. 2 DT) : ton bénéfice affiché sera le vrai bénéfice, après t’être « payé ».</p>
         <label>Coefficient du prix auto (prix = coût × …)<input type="number" step="0.05" min="1" value={s.markup} onChange={(e) => setS({ ...s, markup: e.target.value })} /></label>
         <label>Nom de la boutique<input value={s.shop_name} onChange={(e) => setS({ ...s, shop_name: e.target.value })} /></label>
-        <h3>🎁 Emballage cadeau</h3>
+        <h3>Emballage cadeau</h3>
         <label>Prix pour le client ({s.currency})<input type="number" step="0.5" min="0" value={s.gift_price} onChange={(e) => setS({ ...s, gift_price: e.target.value })} /></label>
         <label>Ce qu’il te coûte (papier, ruban, carte)<input type="number" step="0.1" min="0" value={s.gift_cost} onChange={(e) => setS({ ...s, gift_cost: e.target.value })} /></label>
-        <h3>📦 Stock et liens</h3>
+        <h3>Stock et liens</h3>
         <label>Alerte quand il reste … plante(s) ou moins<input type="number" min="0" value={s.low_stock} onChange={(e) => setS({ ...s, low_stock: e.target.value })} /></label>
         <label>Adresse du site en ligne (liens de partage et QR codes)<input type="url" placeholder="https://fiora.tn" value={s.public_url} onChange={(e) => setS({ ...s, public_url: e.target.value })} /></label>
         <MailTest />
-        <h3>📣 Réseaux (page d’accueil)</h3>
+        <h3>Réseaux (page d’accueil)</h3>
         <label>Lien de ta page Facebook FIORA<input type="url" placeholder="https://facebook.com/…" value={s.facebook_url || ''} onChange={(e) => setS({ ...s, facebook_url: e.target.value })} /></label>
         <label>Lien Instagram<input type="url" placeholder="https://instagram.com/…" value={s.instagram_url || ''} onChange={(e) => setS({ ...s, instagram_url: e.target.value })} /></label>
-        <h3>🏢 Offre entreprises (page /entreprises)</h3>
+        <h3>Offre entreprises (page /entreprises)</h3>
         <p className="muted small">Texte libre affiché sous chaque formule, par ex. « dès 60 DT / mois ». Laisse vide pour afficher « Sur devis ».</p>
         <label>Formule Essentiel<input value={s.b2b_price_essentiel || ''} placeholder="Sur devis" onChange={(e) => setS({ ...s, b2b_price_essentiel: e.target.value })} /></label>
         <label>Formule Confort<input value={s.b2b_price_confort || ''} placeholder="Sur devis" onChange={(e) => setS({ ...s, b2b_price_confort: e.target.value })} /></label>
@@ -786,7 +769,7 @@ function SettingsTab({ data, reload }) {
       </form>
 
       <div className="preview-card form">
-        <h3>🧮 Simulateur avant achat</h3>
+        <h3>Simulateur avant achat</h3>
         <p className="muted small">Tu hésites à acheter une nouvelle plante ? Entre son prix et celui du pot.</p>
         <label>Prix de la plante<input type="number" min="0" value={sim.plant} onChange={(e) => setSim({ ...sim, plant: e.target.value })} /></label>
         <label>Prix du pot<input type="number" min="0" value={sim.pot} onChange={(e) => setSim({ ...sim, pot: e.target.value })} /></label>
@@ -882,7 +865,7 @@ function SalesTab({ currency }) {
         <div className="loading">Calcul des ventes…</div>
       ) : (
         <>
-          <div className="stats">
+          <div className="kpis">
             <Stat label="Chiffre d’affaires" value={money(d.revenue, currency)} />
             <Stat label="Bénéfice réel" value={money(d.profit, currency)} accent />
             <Stat label="Marge" value={`${d.margin_pct} %`} />
@@ -901,26 +884,26 @@ function SalesTab({ currency }) {
 
           <div className="settings-grid">
             <div className="preview-card">
-              <h3>🏆 Plantes qui se vendent le plus</h3>
+              <h3>Plantes qui se vendent le plus</h3>
               {d.top_plants.length ? (
                 <RankList rows={d.top_plants.map((p) => ({ label: `${p.emoji || '🌿'} ${p.name}`, value: p.qty, note: `${p.qty} vendue${p.qty > 1 ? 's' : ''}` }))} />
               ) : <p className="muted">Pas encore de vente sur cette période.</p>}
             </div>
             <div className="preview-card">
-              <h3>💰 Compositions les plus vendues</h3>
+              <h3>Compositions les plus vendues</h3>
               {d.top_compos.length ? (
                 <RankList rows={d.top_compos.map((c) => ({ label: c.name, value: c.qty, note: `${c.qty} · ${signed(c.profit, currency)}` }))} />
               ) : <p className="muted">Pas encore de vente sur cette période.</p>}
-              {d.channels?.length > 0 && (
-                <>
-                  <h3>📣 D’où viennent tes ventes</h3>
-                  <RankList rows={d.channels.map((c) => ({ label: CHANNELS[c.channel] || c.channel, value: c.revenue, note: `${c.count} · ${money(c.revenue, currency)}` }))} />
-                </>
-              )}
-              {d.packs.length > 0 && <p className="small">🎁 Packs : {d.packs.map((p) => `${p.name} × ${p.qty}`).join(', ')}</p>}
+              {d.packs.length > 0 && <p className="small">Packs : {d.packs.map((p) => `${p.name} × ${p.qty}`).join(', ')}</p>}
             </div>
+            {d.channels?.length > 0 && (
+              <div className="preview-card">
+                <h3>D’où viennent tes ventes</h3>
+                <RankList rows={d.channels.map((c) => ({ label: CHANNELS[c.channel] || c.channel, value: c.revenue, note: `${c.count} · ${money(c.revenue, currency)}` }))} />
+              </div>
+            )}
             <div className="preview-card">
-              <h3>🐢 En stock mais pas vendues depuis 30 jours</h3>
+              <h3>En stock mais pas vendues depuis 30 jours</h3>
               {d.slow.length ? (
                 <>
                   <ul className="slow-list">
@@ -1178,13 +1161,13 @@ function FinanceTab({ data, reload }) {
         <div className="loading">Calcul…</div>
       ) : (
         <>
-          <div className="stats">
-            <Stat label="💵 Encaissé" value={money(fin.income, cur)} />
-            <Stat label="💸 Dépensé" value={money(fin.expenses, cur)} />
+          <div className="kpis">
+            <Stat label="Encaissé" value={money(fin.income, cur)} />
+            <Stat label="Dépensé" value={money(fin.expenses, cur)} />
             <Stat label="Résultat net" value={money(fin.net, cur)} accent />
-            <Stat label="🏦 Argent en caisse (total)" value={money(fin.cash, cur)} />
-            <Stat label="⏳ À encaisser" value={`${money(fin.pending, cur)} · ${fin.pending_orders} cde`} />
-            <Stat label="📦 Valeur du stock" value={money(fin.stock_value, cur)} />
+            <Stat label="Argent en caisse (total)" value={money(fin.cash, cur)} />
+            <Stat label="À encaisser" value={`${money(fin.pending, cur)} · ${fin.pending_orders} cde`} />
+            <Stat label="Valeur du stock" value={money(fin.stock_value, cur)} />
           </div>
           <p className="muted small">
             Encaissé = commandes remises au client ou payées. Résultat net = encaissé − toutes les dépenses de la période.
@@ -1193,7 +1176,7 @@ function FinanceTab({ data, reload }) {
 
           <div className="settings-grid">
             <div className="preview-card">
-              <h3>📅 Encaissé et dépensé par mois</h3>
+              <h3>Encaissé et dépensé par mois</h3>
               {fin.months.length ? <CashChart rows={fin.months} currency={cur} /> : <p className="muted">Pas encore de mouvements.</p>}
             </div>
             <div className="preview-card">
@@ -1425,7 +1408,7 @@ function MailTest() {
   const [msg, setMsg] = useState('');
   return (
     <div>
-      <h3>📧 Emails aux clients</h3>
+      <h3>Emails aux clients</h3>
       <p className="muted small">Quand une commande passe en « Prête », le client reçoit automatiquement un email (s’il a donné son adresse). Configuration Gmail : voir README.</p>
       <div className="share-link">
         <input type="email" placeholder="ton.email@gmail.com" value={to} onChange={(e) => setTo(e.target.value)} />
